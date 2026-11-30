@@ -7,6 +7,7 @@
 
 mod commands_json;
 pub mod conformance;
+mod declared;
 mod fake;
 mod fake_core;
 mod fake_core_ids;
