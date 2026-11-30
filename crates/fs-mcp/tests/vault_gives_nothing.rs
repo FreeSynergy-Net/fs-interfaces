@@ -121,7 +121,7 @@ fn with_the_real_marks_and_the_fixed_list_no_vault_method_is_a_tool_or_offered()
 }
 
 #[test]
-fn each_lock_alone_is_enough_the_fixed_list_the_marks_and_the_screen() {
+fn without_the_marks_or_without_the_fixed_list_the_rest_still_holds() {
     // (the screen of the generator, which holds back every interface whose comment says "secret", is a third lock and is
     // active here too; the mutant of the report lifts all three)
     // the fixed list (`Lease`, `SecretInput`, wherever they appear), without any mark file: the methods have no mark
@@ -135,6 +135,26 @@ fn each_lock_alone_is_enough_the_fixed_list_the_marks_and_the_screen() {
     let c = catalog(&marks(), Blocklist::empty());
     nothing_of_the_vault(&c, "marks alone");
     assert_eq!(admitted(&c), 0, "marks alone");
+}
+
+#[test]
+fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
+    // a human release lifts the screen for the three interfaces; no marks otherwise: only the fixed list is left
+    let lifted = MarkFiles::from_sources(&[(
+        "vault",
+        "[release]\n\"Vault\" = \"test\"\n\"Lease\" = \"test\"\n\"SecretInput\" = \"test\"\n",
+    )])
+    .unwrap();
+    let c = catalog(&lifted, Blocklist::standard());
+    nothing_of_the_vault(&c, "fixed list, screen lifted");
+    assert_eq!(admitted(&c), 0, "fixed list, screen lifted");
+    // and the same without the fixed list: now the vault IS a tool (the proof that the lift works)
+    let c = catalog(&lifted, Blocklist::empty());
+    assert!(
+        c.tools
+            .iter()
+            .any(|t| t.source.as_str().starts_with("vault/"))
+    );
 }
 
 #[test]

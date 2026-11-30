@@ -10,7 +10,7 @@ use support::{FakeMarks, run};
 
 const SCHEMA: &str = r#"@0xb8a1c2d3e4f50617;
 using Cli = import "/capnpc_cli.capnp";
-interface Vault {
+interface Strongbox {
   put   @0 (label :Text, note :Text $Cli.secret) -> ();
   mint  @1 (label :Text) -> (note :Text $Cli.secret);
   nest  @2 (label :Text) -> (box :Box);
@@ -35,26 +35,26 @@ fn contracts() -> Vec<fs_mcp::Contract> {
 fn marks(release: bool) -> FakeMarks {
     let mut m = FakeMarks::default();
     for item in ["put", "mint", "nest", "show", "plain", "pick"] {
-        m.put("Vault", item, RiskClass::Read);
+        m.put("Strongbox", item, RiskClass::Read);
     }
     if release {
         for item in ["put", "mint", "nest"] {
             m.release_tool(
-                "Vault",
+                "Strongbox",
                 item,
                 &[
-                    &format!("vault/Vault.{item}.note"),
+                    &format!("vault/Strongbox.{item}.note"),
                     "vault/Box.note",
-                    "vault/Vault.nest.box",
+                    "vault/Strongbox.nest.box",
                 ],
             );
         }
         m.releases.insert(
-            Target::item("vault", "Vault", "put.note"),
+            Target::item("vault", "Strongbox", "put.note"),
             "false alarm".into(),
         );
         m.releases.insert(
-            Target::item("vault", "Vault", "mint.note"),
+            Target::item("vault", "Strongbox", "mint.note"),
             "false alarm".into(),
         );
         m.releases
@@ -66,7 +66,7 @@ fn marks(release: bool) -> FakeMarks {
 fn offered(c: &fs_mcp::Catalog, item: &str) -> bool {
     c.tools
         .iter()
-        .any(|t| t.source == Target::item("vault", "Vault", item))
+        .any(|t| t.source == Target::item("vault", "Strongbox", item))
 }
 
 #[test]
@@ -77,7 +77,7 @@ fn the_annotation_keeps_the_tool_out_for_a_parameter_a_result_and_a_nested_field
         assert!(
             c.left_out
                 .iter()
-                .any(|l| l.target == Target::item("vault", "Vault", item)
+                .any(|l| l.target == Target::item("vault", "Strongbox", item)
                     && matches!(&l.why, Why::SecretSuspect { path } if path.ends_with("note"))),
             "{item} is not left out as a secret: {:?}",
             c.left_out
@@ -115,7 +115,7 @@ fn the_fields_carry_what_the_contract_says() {
     let m = |n: &str| {
         all.iter()
             .flat_map(|c| &c.interfaces)
-            .find(|i| i.name == "Vault")
+            .find(|i| i.name == "Strongbox")
             .and_then(|i| i.methods.iter().find(|m| m.name == n))
             .map(|m| {
                 m.params

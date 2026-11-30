@@ -44,7 +44,7 @@ pub fn contract() -> Vec<Contract> {
     vec![Contract {
         file: FILE.into(),
         interfaces: vec![Interface {
-            name: "Vault".into(),
+            name: "Strongbox".into(),
             doc: String::new(),
             methods: vec![
                 method(
@@ -173,7 +173,7 @@ fn spec(name: &str, method: &str, input: &str, output: &str) -> ToolSpec {
         name: leak(name.to_owned()),
         title: leak(name.to_owned()),
         description: leak(format!("{method} of the vault")),
-        key: leak(format!("vault/Vault.{method}")),
+        key: leak(format!("vault/Strongbox.{method}")),
         member: None,
         words: Box::leak(vec![leak(method.to_owned())].into_boxed_slice()),
         input_schema: leak(input.to_owned()),

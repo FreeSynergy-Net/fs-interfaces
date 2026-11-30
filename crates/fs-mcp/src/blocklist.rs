@@ -8,9 +8,8 @@
 use crate::Target;
 
 const SCHEMA: &str = "messenger";
-/// The vault (`vault.capnp`): the capabilities that carry a secret value are never tools (ADR 0054 addendum 2 (c)). The
-/// interface `Vault` itself is not listed here by name: the test stand-ins of this crate use that name; it is excluded by
-/// `marks/vault.toml` and by the screen, and the test `vault_gives_nothing` pins all three.
+/// The vault (`vault.capnp`): none of its interfaces is ever a tool (ADR 0054 addendum 2 (c)). Test stand-ins must not use the
+/// file name "vault" with the interface names below.
 const VAULT: &str = "vault";
 
 /// Targets that are never generated.
@@ -42,6 +41,10 @@ impl Blocklist {
                     "the Guard is the brake itself; an agent never reaches it (ADR 0054)",
                 ),
                 e("Messenger", "guard", "gives access to the Guard"),
+                (
+                    Target::owner(VAULT, "Vault"),
+                    "the vault gives nothing out: no agent reaches, asks for or rotates a secret (ADR 0054 addendum 2 (c))",
+                ),
                 (
                     Target::owner(VAULT, "Lease"),
                     "a lease carries the value of a secret; it goes to the permitted runner, never through an agent (ADR 0054 addendum 2 (c))",

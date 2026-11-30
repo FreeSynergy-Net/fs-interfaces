@@ -12,7 +12,7 @@ changes, consumers depend on this repo by git tag (ADR 0043, `coding.md` §8).
 | `src/*_capnp.rs` (generated, committed) | Adapter | wire form; one module per schema, no generator needed at build time |
 | `src/provider.rs` `Unsupported` | Null Object | the explicit "not possible" (RFC 9457 `Problem`, status 501) |
 | `src/provider.rs` `Capabilities` | Value object | a provider's report of what it can do (`Support` per capability) |
-| `schema/vault.capnp` | Proxy (`Vault`), Capability object (`Lease`, `SecretInput`), State (`EntryState`), Value object (`SecretId`) | a secret by reference: modules hold a `SecretId`, only the vault gives the value out; never an MCP tool (`crates/fs-mcp/tests/vault_gives_nothing.rs`) |
+| `schema/vault.capnp` | Proxy (`Vault`), Capability object (`Lease`, `SecretInput`), State (`EntryState`), Value object (`SecretId`) | a secret by reference: modules hold a `SecretId`, only the vault gives the value out; never an MCP tool (`crates/fs-mcp/tests/vault_gives_nothing.rs`); "only a person" for `showOnce` is a promise here, enforced only with fs-module-vault (TS-2) and fs-forms (TS-3) |
 | `crates/regenerate` | Pipeline | `capnp-compiler` -> `CodeGeneratorRequest` -> `capnpc` -> files |
 | `tests/generated_matches_official.rs` | Oracle test | official compiler and ours must produce the committed code |
 

@@ -1,7 +1,8 @@
 # Risk marks for vault.capnp (DRAFT, owner fs-vault; stage 1, provisional; they move into the contract as annotations later).
 # A method or union member without an entry counts as `unknown` and is listed by the tests.
-# No method of the vault is ever a tool (ADR 0054 addendum 2 (c)): the three interfaces are excluded as a whole, and the
-# fixed list in `blocklist.rs` says the same, so a forgotten or edited mark lifts nothing.
+# No method of the vault is ever a tool (ADR 0054 addendum 2 (c)): the three interfaces are excluded as a whole here, the
+# fixed list in `blocklist.rs` names the same three owners (and the types Lease and SecretInput), and the screen of the
+# generator (a comment that says "secret") is a third lock; a forgotten or edited mark lifts nothing.
 
 [Vault]
 "@interface" = { risk = "excluded", reason = "the vault gives nothing out: it holds secrets, and no agent may reach them, ask for them or rotate them (ADR 0054 addendum 2 (c)); only a person writes" }
