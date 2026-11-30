@@ -7,13 +7,14 @@
 
 [profile.default]
 fail-fast = false
+# slow-timeout: 30s x 10 = 300 s (was x 4 = 120 s): the two fs-storage conformance mutant tests take ~110 s on the CI runner, 120 s timed out (W22a-R0 CI, 2 runs).
 
 # quick: alles außer den Binaries mit Sicherheitsnamen (hardening, canary_, secrets, sensitive); das sind 48 Tests, alle in fs-mcp.
 [profile.quick]
 default-filter = "not binary(/hardening|canary_|secrets|sensitive/)"
 fail-fast = true
 retries = 0
-slow-timeout = { period = "30s", terminate-after = 4 }
+slow-timeout = { period = "30s", terminate-after = 10 }
 
 # security: das ganze Paket fs-mcp (MCP "nur Mensch": real_admin, real_contracts, real_free, rules, exclusions, review2-4, tool_release*, hardening, canary_*, secrets, sensitive), 194 Tests (CLAUDE.md §4 harte Grenze 2).
 # Überschneidung mit quick: security enthält die 48 Namens-Tests, die quick ausschließt, und alle übrigen fs-mcp-Tests, die auch in quick laufen. Vor dem Release voller Lauf.
