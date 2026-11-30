@@ -1,0 +1,3 @@
+# Neutral check (fs-release check-neutral, ADR 0009): which crates of this workspace may reach Blinc, and exceptions of the contract files. Mode warn until G3.
+[neutral]
+blinc-crates = []
