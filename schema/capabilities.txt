@@ -79,3 +79,7 @@ me.create | Create the person | stable | Creating the one person of this install
 person.profile.create | Create a profile | stable | Creating a profile (a contact without an account) with a name and optional e-mail and phone; the answer is the id of the new profile
 person.update | Change a profile | stable | Changing the name, e-mail or phone of a profile or, without an id, of the one person of this installation
 person.delete | Delete a profile | stable | Deleting a profile; the one person of this installation (the anchor) is never deleted
+# event.create, event.update, event.delete: command keys of the event module (FormSource commands, commands.json of the module, contract `event`); an appointment is a JSCalendar Event (RFC 8984) in the own calendar of the one person of this installation. `event` is no topic (the topic is `events`).
+event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
+event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
+event.delete | Delete an appointment | stable | Moving an appointment into the trash; the host asks every time (no taking back yet)

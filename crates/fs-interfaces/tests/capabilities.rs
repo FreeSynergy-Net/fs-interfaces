@@ -115,3 +115,20 @@ fn the_person_crud_commands_are_on_the_list_as_stable() {
     // `task.edit` was on the list already (the planning module names it, nothing to append)
     assert!(capabilities::is_known("task.edit"));
 }
+
+#[test]
+fn the_event_commands_are_on_the_list_as_stable() {
+    for (constant, key) in [
+        (name::EVENT_CREATE, "event.create"),
+        (name::EVENT_UPDATE, "event.update"),
+        (name::EVENT_DELETE, "event.delete"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+    // `event` is no topic (the topic is `events`), and there is no fourth key
+    assert!(!capabilities::is_known("event"));
+    assert!(!capabilities::is_known("event.restore"));
+}

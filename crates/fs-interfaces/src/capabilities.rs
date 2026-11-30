@@ -94,6 +94,12 @@ pub mod name {
     pub const PERSON_UPDATE: &str = "person.update";
     /// Deleting a profile, never the anchor (delete).
     pub const PERSON_DELETE: &str = "person.delete";
+    /// Creating an appointment in the own calendar (write).
+    pub const EVENT_CREATE: &str = "event.create";
+    /// Changing the given fields of an appointment (write).
+    pub const EVENT_UPDATE: &str = "event.update";
+    /// Moving an appointment into the trash (delete).
+    pub const EVENT_DELETE: &str = "event.delete";
     /// A storage provider.
     pub const STORAGE_PROVIDER: &str = "storage.provider";
     /// Sign-in with `OpenID` Connect.
