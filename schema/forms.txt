@@ -309,3 +309,10 @@ single-record@1.2.0 | Single record | planned | One record as a whole, as 1.1.0;
 > fields | text|number|time|flag|reference | - | 0..n
 > actions | command | - | 0..n |
 > edit | command | - | 0..1 | content!
+
+# me@1.0.0 (person module): the anchor of this installation, one record "me" (`id`, `type`); while there is none, `create` offers the command that makes it (`me.create`). Standard: ActivityStreams 2 `Person` (id, type).
+me@1.0.0 | Me | planned | The one person that is this installation: its id and type; while there is none, the command that creates it (person module)
+> records | records | ! | 1
+> id | reference | ! | 1
+> type | text | ! | 1
+> create | command | - | 0..1 |
