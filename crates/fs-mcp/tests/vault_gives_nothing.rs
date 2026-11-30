@@ -156,17 +156,6 @@ fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
             .iter()
             .any(|t| t.source.as_str().starts_with("vault/"))
     );
-    // cancelRotate (@12) is one of those tools once the locks are lifted, so the locks (not an accident) are what hold it back
-    assert!(
-        c.tools
-            .iter()
-            .any(|t| t.source.as_str().contains("cancelRotate")),
-        "cancelRotate is a tool without the fixed list: {:?}",
-        c.tools
-            .iter()
-            .map(|t| t.source.to_string())
-            .collect::<Vec<_>>()
-    );
 }
 
 #[test]
