@@ -1,0 +1,5 @@
+# Risk marks for render.capnp (DRAFT, owner fs-runner-html; stage 1, provisional; they move into the contract as annotations later).
+# A method or union member without an entry counts as `unknown` and is listed by the tests.
+
+[Renderer]
+"@interface" = { risk = "excluded", reason = "provider interface of a picture renderer (ADR 0045), not a capability of a person: it draws what the starter hands it, nothing is read or written for a person" }

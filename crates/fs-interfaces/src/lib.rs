@@ -23,6 +23,7 @@
 //! * [`layouts_capnp`] - frontend descriptions, overlays and locks (owner `fs-forms`, draft 0.1, ADR 0096)
 //! * [`bind_capnp`] - the host side of binding a frontend description to a program (owner `fs-forms`, draft; reached from `Layouts.bind`)
 //! * [`vault_capnp`] - a secret by reference: `SecretId`, `Lease`, `SecretInput` (owner `fs-vault`, draft; never an MCP tool)
+//! * [`render_capnp`] - HTML/CSS plus surface and scale in, an RGBA8 picture out; no network, no script (owner `fs-runner-html`, draft)
 //! * [`formsource_capnp`] - the read side every module service serves next to its contract, for drawing by a form (owner `fs-forms`, draft; forms in [`forms`])
 //! * [`instance_capnp`] - the one window of a program: a second start hands its words to the running one (owner `fs-starter`, draft, ADR 0097)
 //! * [`owner`] - where a process takes the local owner from (`LocalOwner`; test sources behind the feature `fake`)
@@ -108,6 +109,9 @@ pub mod texts_capnp;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
 pub mod vault_capnp;
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic, unused_parens, dead_code, missing_docs)]
+pub mod render_capnp;
 
 pub mod capabilities;
 pub mod forms;

@@ -95,3 +95,5 @@ vault.disable | Block a secret | planned | Blocking and unblocking one secret
 vault.lock | Lock the vault | planned | The quick lock: the vault key leaves the memory
 vault.forget | Forget a secret | planned | Forgetting a secret: gone at once for every user, physically after the next key run
 vault.read | Read secret metadata | planned | Reading label, kind, owner, state and dates of a secret, never its value
+render | HTML pages as pictures | planned | Drawing HTML and CSS (text, file: or data: address, no network, no script) as an RGBA picture (fs-runner-html)
+render.html | Draw HTML | planned | One call, one picture: HTML/CSS plus a surface and a scale in, an RGBA8 picture out; files only below a given root
