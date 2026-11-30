@@ -23,7 +23,20 @@
 #     - `scale` NaN, infinite or < 0, or `width` 0: 400 (`invalidRequestProblemType`). `scale` 0 means 1.0.
 #     - `height_eff` = `Surface.height`; with `height` 0 it is the height of the content, CUT at the effective maximum (not refused):
 #       the effective maximum is the smaller of `Surface.maxHeight` (0 = not set) and `Limits.maxHeight`.
-#     - `w` = ceil(`width` * `scale`), `h` = ceil(`height_eff` * `scale`): rounding is always upwards.
+#     - `w` = ceil(`width` * `scale`), `h` = ceil(`height_eff` * `scale`): rounding is always upwards. Precision (fixed): `scale` (a Float32) is
+#       widened to f64 (exactly, no change of value), the product is formed in f64, THEN ceil is taken, THEN the result is checked against the limits
+#       and converted to an integer. Nobody multiplies in f32. Example: width 1200, scale 1.1 (as f32 = 1.10000002384...): in f64 the product is
+#       1320.0000286..., ceil = 1321; a multiplication in f32 would round to exactly 1320.0 and give 1320. The contract says 1321.
+#     - `height` 0 and the layout: the page is laid out with a viewport height of 800 CSS pixels (so `100vh` of a page counts as 800 and is no
+#       reason for a refusal), then the picture is cut to the height of the content, at most the effective maximum. A page of `100vh` therefore
+#       gives a picture 800 CSS pixels high (times `scale`, ceil), not the height of its content. A caller that wants another height gives `height`.
+#     - Request texts (checked by the same rule, 413 `tooLargeProblemType`, before any parsing or drawing): the HTML text of `Source.html` over
+#       `Limits.maxHtmlBytes`; a `userStylesheets` entry over `Limits.maxStylesheetBytes`; more entries than `Limits.maxStylesheets`; all
+#       entries together over `Limits.maxStylesheetsTotalBytes`. The unit is bytes of the UTF-8 text. A limit of 0 means "this provider sets no
+#       limit of its own" (the transport limit still holds).
+#     - Time: a provider MAY enforce a deadline per render (the contract names none; a page can lay out for very long). A render stopped by the
+#       provider's deadline is answered with a `problem` whose `type` is `tooLargeProblemType` (413), `detail` = `render.html.deadline`; no
+#       picture. Whether and how long is the provider's business and not part of `Limits`; a consumer sets its own call timeout anyway.
 #     - `width` > `Limits.maxWidth`, an explicit `height` > `Limits.maxHeight`, `scale` > `Limits.maxScale`, `w * h` > `Limits.maxPixels`,
 #       or `w * h * 4` not fitting `usize`: 413 (`tooLargeProblemType`), no picture.
 #     - The consumer does not trust the answer: it checks `rgba8.len() == width * height * 4` (with checked multiplication) and treats
@@ -95,10 +108,15 @@ struct RenderResult {
 # Pattern: Value object – what the provider will do at most; asked before a request is made, so that no request is sent that must fail.
 struct Limits {
   maxWidth   @0 :UInt32;             # CSS pixels
-  maxHeight  @1 :UInt32;
+  maxHeight  @1 :UInt32;             # CSS pixels (as `maxWidth`), before `scale`
   maxPixels  @2 :UInt64;             # device pixels of one picture (w * h, see the top of this file). `maxPixels * 4` must stay below the message
                                      # limit of the transport (Cap'n Proto reader default 64 MiB): a 4096 x 4096 picture (64 MiB) does not fit it
   maxScale   @3 :Float32;
+  # Request texts (appended; over a limit: 413 `tooLargeProblemType`, see the top of this file). Bytes of UTF-8; 0 = the provider sets none.
+  maxHtmlBytes              @4 :UInt64;   # `Source.html`
+  maxStylesheetBytes        @5 :UInt64;   # one entry of `RenderRequest.userStylesheets`
+  maxStylesheets            @6 :UInt32;   # number of entries of `RenderRequest.userStylesheets`
+  maxStylesheetsTotalBytes  @7 :UInt64;   # all entries of `userStylesheets` together
 }
 
 # Pattern: Adapter behind a Facade – the one door to an HTML renderer: this interface is the facade (and the port); the engine behind it
