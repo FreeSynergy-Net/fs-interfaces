@@ -20,7 +20,7 @@ use capnp_compiler::CompileCommand;
 /// File id of `types.capnp` in `fs-types`.
 pub(crate) const TYPES_FILE_ID: u64 = 0x916f_ad50_f1c1_4440;
 
-const SCHEMAS: [&str; 22] = [
+const SCHEMAS: [&str; 23] = [
     "common",
     "tasks",
     "messenger",
@@ -43,6 +43,7 @@ const SCHEMAS: [&str; 22] = [
     "bind",
     "instance",
     "formsource",
+    "vault",
 ];
 
 fn main() {

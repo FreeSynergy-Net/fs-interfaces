@@ -70,10 +70,13 @@ fn exactly_these_fields_of_the_real_contracts_are_secrets() {
         [
             "AccountSetup.secret",
             "Credential.token",
+            "Lease.material$Results.value",
+            "SecretInput.submit$Params.value",
             "Streams.addTarget$Params.key",
             "Streams.create$Results.publisherKey",
             "Streams.rotateKey$Results.publisherKey",
             "Streams.setTargetKey$Params.key",
+            "Vault.showOnce$Results.value",
         ],
         "a new or a lost mark of a secret must be a decision that a human reads (see the review of the contract)"
     );

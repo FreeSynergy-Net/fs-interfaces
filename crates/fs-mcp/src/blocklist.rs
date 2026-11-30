@@ -8,6 +8,10 @@
 use crate::Target;
 
 const SCHEMA: &str = "messenger";
+/// The vault (`vault.capnp`): the capabilities that carry a secret value are never tools (ADR 0054 addendum 2 (c)). The
+/// interface `Vault` itself is not listed here by name: the test stand-ins of this crate use that name; it is excluded by
+/// `marks/vault.toml` and by the screen, and the test `vault_gives_nothing` pins all three.
+const VAULT: &str = "vault";
 
 /// Targets that are never generated.
 #[derive(Clone, Debug)]
@@ -38,6 +42,14 @@ impl Blocklist {
                     "the Guard is the brake itself; an agent never reaches it (ADR 0054)",
                 ),
                 e("Messenger", "guard", "gives access to the Guard"),
+                (
+                    Target::owner(VAULT, "Lease"),
+                    "a lease carries the value of a secret; it goes to the permitted runner, never through an agent (ADR 0054 addendum 2 (c))",
+                ),
+                (
+                    Target::owner(VAULT, "SecretInput"),
+                    "the value goes from the secret field of a form to the vault, never through an agent (ADR 0054 addendum 2 (c))",
+                ),
                 e(
                     "AccountSetup",
                     "secret",
@@ -54,6 +66,14 @@ impl Blocklist {
                     "proof held by the Guard; an agent never carries it",
                 ),
                 ("AiGrant", "a grant to an AI is the person's act (ADR 0054)"),
+                (
+                    "Lease",
+                    "the capability to a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                ),
+                (
+                    "SecretInput",
+                    "the capability that takes a secret value; an agent never carries it (ADR 0054 addendum 2 (c))",
+                ),
                 (
                     "Guard",
                     "the Guard is the brake itself; an agent never reaches it (ADR 0054)",

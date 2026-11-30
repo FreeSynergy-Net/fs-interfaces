@@ -83,3 +83,14 @@ person.delete | Delete a profile | stable | Deleting a profile; the one person o
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
 event.delete | Delete an appointment | stable | Moving an appointment into the trash; the host asks every time (no taking back yet)
+# vault.*: the vault (fs-vault, vault.capnp, DRAFT). A secret by reference: a module holds a `SecretId`, only the vault gives the value out. Never an MCP tool (ADR 0054 addendum 2 (c)); only a person writes. Status planned: the contract is there, the service is not.
+vault | Vault | planned | Keeping credentials and keys; modules hold a reference, never the value (fs-vault)
+vault.input | Enter a secret | planned | Putting a secret into the vault through the secret field of a form. Only a person may do this
+vault.generate | Generate a secret | planned | Making a secret in the vault itself; nobody sees it
+vault.lease | Use a secret | planned | A permitted program gets a short-lived lease on a secret for one use (a connection), never the value to keep
+vault.show-once | Show a secret once | planned | Showing a secret to a person one time, only in the secret display of the forms
+vault.rotate | Rotate a secret | planned | Replacing the value of a secret under the same id; the old value is wiped after the new one is confirmed
+vault.disable | Block a secret | planned | Blocking and unblocking one secret
+vault.lock | Lock the vault | planned | The quick lock: the vault key leaves the memory
+vault.forget | Forget a secret | planned | Forgetting a secret: gone at once for every user, physically after the next key run
+vault.read | Read secret metadata | planned | Reading label, kind, owner, state and dates of a secret, never its value
