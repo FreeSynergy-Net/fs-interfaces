@@ -41,7 +41,7 @@ struct SecretId { id @0 :Uuid; }
 enum EntryState {
   active    @0;
   disabled  @1;                  # no lease and no showOnce until `enable`
-  rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm` or dropped by `cancelRotate`
+  rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm`; `cancelRotate` wipes the new one and keeps the old
   forgotten @3;
 }
 

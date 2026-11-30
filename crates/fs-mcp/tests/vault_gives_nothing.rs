@@ -12,7 +12,8 @@ use capnp_compiler::mcpgen::rt::{Danger, Never, Switch, ToolSpec};
 use fs_mcp::canary::CanaryTable;
 use fs_mcp::serve::{Server, ServerInfo, StartError, Started};
 use fs_mcp::{
-    Blocklist, Catalog, Contract, Generator, MarkFiles, Refusal, RiskSource, Surface, ToolGenerator,
+    Blocklist, Catalog, Contract, Generator, MarkFiles, Refusal, RiskSource, Surface,
+    ToolGenerator, TypeRef,
 };
 use futures::executor::LocalPool;
 use serde_json::{Value, json};
@@ -32,6 +33,27 @@ fn vault_contract() -> Contract {
         .into_iter()
         .find(|c| c.file == "vault")
         .expect("schema/vault.capnp is read")
+}
+
+/// Names of the `Vault` methods that take a `SecretId` and have no result.
+fn id_methods() -> Vec<String> {
+    let c = vault_contract();
+    let vault = c
+        .interfaces
+        .iter()
+        .find(|i| i.name == "Vault")
+        .expect("Vault");
+    vault
+        .methods
+        .iter()
+        .filter(|m| m.results.is_empty())
+        .filter(|m| {
+            m.params
+                .iter()
+                .any(|p| matches!(&p.ty, TypeRef::Struct(n) if n.name == "SecretId"))
+        })
+        .map(|m| m.name.clone())
+        .collect()
 }
 
 /// (interface, method) of every method of the vault.
@@ -164,17 +186,21 @@ fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
             .iter()
             .any(|t| t.source.as_str().starts_with("vault/"))
     );
-    // the methods with a `SecretId` (cancelRotate @12, forget, disable, ...) are tools too once the fixed list is gone: only the fixed list held them
-    assert!(
-        c.tools
-            .iter()
-            .any(|t| t.source.as_str() == "vault/Vault.cancelRotate"),
-        "cancelRotate without the fixed list: {:?}",
-        c.tools
-            .iter()
-            .map(|t| t.source.to_string())
-            .collect::<Vec<_>>()
-    );
+    // every method that takes a `SecretId` and answers nothing (cancelRotate @12, forget, disable, enable ...; read from the schema, not kept by hand)
+    // is a tool once the fixed list is gone: only the fixed list held them
+    let by_id = id_methods();
+    assert!(by_id.iter().any(|n| n == "cancelRotate"), "{by_id:?}");
+    for name in &by_id {
+        let source = format!("vault/Vault.{name}");
+        assert!(
+            c.tools.iter().any(|t| t.source.as_str() == source),
+            "{name} is no tool without the fixed list: {:?}",
+            c.tools
+                .iter()
+                .map(|t| t.source.to_string())
+                .collect::<Vec<_>>()
+        );
+    }
 }
 
 #[test]
