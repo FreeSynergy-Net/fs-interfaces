@@ -182,12 +182,12 @@ pub struct Param {
     pub group: Option<String>,
     /// The word id (MF2) of the text of the field (`hint`); `None` when not declared.
     pub hint: Option<String>,
-    /// The preset answers (`default`, JSON Schema `default`, as in `fields-in-groups@1.0.0`); empty = none. A list because a repeating field (`repeats`) may start with several values; a single text or number in the file is read as one value.
+    /// The preset answers (`default`, JSON Schema `default`, as in `fields-in-groups@1.0.0`); empty = none. A list because a repeating field (`repeats`) may start with several values; a single text or number in the file is read as one value. Several values with `repeats = false`: the host decides (open); the reader keeps all.
     pub default: Vec<String>,
     /// The field takes several values (`repeats`, the rule "repeated value" of `single-record@1.2.0`: several e-mails, phones); each value goes to the command as its own argument of the same name. `false` when not declared.
     pub repeats: bool,
-    /// The place of the field (`order`, the channel of `fields-in-groups@1.0.0`); `None` = not declared, then the order of `params` counts. Whole numbers only (a fraction is read as missing).
-    pub order: Option<i64>,
+    /// The place of the field (`order`, the channel of `fields-in-groups@1.0.0`); `None` = not declared, then the order of `params` counts. A number, not a whole number: `forms.txt` says the place is never an integer (so a field can be put between two others); `3` and `1.5` both read.
+    pub order: Option<f64>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).

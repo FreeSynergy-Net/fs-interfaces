@@ -91,7 +91,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         hint: text_of(p, "hint"),
         default: read_default(p),
         repeats: p.get("repeats").and_then(Value::as_bool).unwrap_or(false),
-        order: p.get("order").and_then(Value::as_i64),
+        order: p.get("order").and_then(Value::as_f64),
     })
 }
 

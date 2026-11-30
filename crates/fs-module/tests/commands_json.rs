@@ -207,11 +207,11 @@ fn access_revert_one_of_and_the_param_words_are_read() {
     let p = &c[1].params;
     assert!(p[0].default.is_empty() && !p[0].repeats && p[0].order.is_none());
     assert!(p[2].repeats);
-    assert_eq!(p[2].order, Some(3));
+    assert_eq!(p[2].order, Some(3.0));
     assert_eq!(p[2].default, vec!["a@b.c", "d@e.f"]);
     assert_eq!(
         (p[3].default.clone(), p[3].order),
-        (vec!["7".to_owned()], Some(1))
+        (vec!["7".to_owned()], Some(1.0))
     );
     assert_eq!(p[4].default, vec!["x"]);
     assert_eq!(c[2].access, Some(Access::Read));
@@ -234,6 +234,6 @@ fn a_broken_type_of_access_revert_one_of_and_param_words_is_read_as_missing() {
     assert!(c.access.is_none() && c.revert.is_none() && c.one_of.is_empty());
     let p = &c.params;
     assert!(!p[0].repeats && p[0].order.is_none() && p[0].default.is_empty());
-    assert_eq!(p[1].order, None);
+    assert_eq!(p[1].order, Some(1.5));
     assert_eq!(p[1].default, vec!["1", "true"]);
 }
