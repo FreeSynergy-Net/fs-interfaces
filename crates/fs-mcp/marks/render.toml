@@ -3,3 +3,6 @@
 
 [Renderer]
 "@interface" = { risk = "excluded", reason = "provider interface of a picture renderer (ADR 0045), not a capability of a person: it draws what the starter hands it, nothing is read or written for a person" }
+
+[format]
+"Source.html" = "HTML text (a specialist format, not a secret field; it can still hold what a person wrote)"
