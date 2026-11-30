@@ -60,9 +60,9 @@ fn broken_input_is_an_error_not_a_panic() {
 }
 
 #[test]
-fn dialog_fields_min_max_choices_group_help_are_read() {
+fn dialog_fields_min_max_choices_group_hint_are_read() {
     let json = r#"{ "commands": [ { "capability": "task.edit", "params": [
-      { "path": "percentComplete", "type": "number", "min": 0, "max": 100, "group": "planning.group.progress", "help": "planning.help.percent" },
+      { "path": "percentComplete", "type": "number", "min": 0, "max": 100, "group": "planning.group.progress", "hint": "planning.help.percent" },
       { "path": "priority", "type": "number", "min": 1, "max": 9.5 },
       { "path": "state", "type": "text", "choices": [
           { "value": "needs-action", "label": "planning.state.todo" },
@@ -71,7 +71,7 @@ fn dialog_fields_min_max_choices_group_help_are_read() {
     assert_eq!(p[0].min, Some(0.0));
     assert_eq!(p[0].max, Some(100.0));
     assert_eq!(p[0].group.as_deref(), Some("planning.group.progress"));
-    assert_eq!(p[0].help.as_deref(), Some("planning.help.percent"));
+    assert_eq!(p[0].hint.as_deref(), Some("planning.help.percent"));
     assert_eq!((p[1].min, p[1].max), (Some(1.0), Some(9.5)));
     assert_eq!(
         p[2].choices,
@@ -94,13 +94,13 @@ fn missing_dialog_fields_are_none_or_empty() {
     let p = &read_commands(json, set).unwrap()[0].params[0];
     assert_eq!((p.min, p.max), (None, None));
     assert_eq!(p.choices.len(), 0);
-    assert_eq!((p.group.as_deref(), p.help.as_deref()), (None, None));
+    assert_eq!((p.group.as_deref(), p.hint.as_deref()), (None, None));
 }
 
 #[test]
 fn a_broken_type_of_a_dialog_field_is_read_as_missing_without_panic() {
     let json = r#"{ "commands": [ { "capability": "a.b", "params": [
-      { "path": "n", "min": "zero", "max": [1], "group": 7, "help": {"a": 1}, "choices": "yes" },
+      { "path": "n", "min": "zero", "max": [1], "group": 7, "hint": {"a": 1}, "choices": "yes" },
       { "path": "c", "choices": [ 5, { "value": "ok" }, { "label": "l" }, { "value": "v", "label": "l" } ] } ] } ] }"#;
     let p = &read_commands(json, set).unwrap()[0].params;
     assert_eq!(
@@ -108,7 +108,7 @@ fn a_broken_type_of_a_dialog_field_is_read_as_missing_without_panic() {
             p[0].min,
             p[0].max,
             p[0].group.as_deref(),
-            p[0].help.as_deref()
+            p[0].hint.as_deref()
         ),
         (None, None, None, None)
     );
@@ -117,6 +117,7 @@ fn a_broken_type_of_a_dialog_field_is_read_as_missing_without_panic() {
     assert_eq!(p[1].choices[0].value, "v");
 }
 
+// Test data: 1:1 copies of `catalog/commands.json` of the module repos: person main 8d7a0341, planning main cfac3888.
 #[test]
 fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
     for text in [
@@ -129,6 +130,7 @@ fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
         assert_eq!(c.len(), declared);
         assert!(!c.is_empty());
         for (cmd, raw) in c.iter().zip(v["commands"].as_array().unwrap()) {
+            // a `hint` at a parameter must not be there in the old files (or the check below would hide a read)
             let raw_params = raw["params"].as_array().map_or(0, Vec::len);
             assert_eq!(cmd.params.len(), raw_params, "{}", cmd.key);
             for p in &cmd.params {
@@ -138,8 +140,21 @@ fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
                     "{}",
                     cmd.key
                 );
-                assert!(p.group.is_none(), "{}", cmd.key);
+                assert!(p.group.is_none() && p.hint.is_none(), "{}", cmd.key);
             }
         }
+    }
+}
+
+#[test]
+fn the_person_commands_carry_real_parameters_and_read_with_their_art() {
+    let c = read_commands(include_str!("data/person-commands.json"), set).unwrap();
+    for key in ["person.profile.create", "person.update", "person.delete"] {
+        let cmd = c
+            .iter()
+            .find(|c| c.key == key)
+            .unwrap_or_else(|| panic!("{key} missing"));
+        assert!(!cmd.params.is_empty(), "{key} has params");
+        assert!(cmd.params.iter().all(|p| !p.name.is_empty()));
     }
 }

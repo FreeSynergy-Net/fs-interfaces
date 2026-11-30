@@ -151,7 +151,7 @@ impl ParamKind {
 
 /// One answer of a choice parameter: the value that goes to the command and the word id of its label.
 ///
-/// Pattern: Value Object – one entry of `choices` in `commands.json` (same idea as `choices` of `fields-in-groups.0.0`, JSON Schema `enum`; here with a word for each value).
+/// Pattern: Value Object – one entry of `choices` in `commands.json` (same idea as `choices` of `fields-in-groups@1.0.0`, JSON Schema `enum`; here with a word for each value).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Choice {
     /// The text that goes to the command.
@@ -162,7 +162,7 @@ pub struct Choice {
 
 /// One parameter of a command; `required` must be given.
 ///
-/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group` and `help` are optional and only appended; build a literal with `..Default::default()`.
+/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group` and `hint` are optional and only appended; build a literal with `..Default::default()`.
 #[derive(Clone, Debug, Default)]
 pub struct Param {
     /// The field name.
@@ -179,8 +179,8 @@ pub struct Param {
     pub choices: Vec<Choice>,
     /// The word id (MF2) of the group title in the dialog; parameters with the same value form one group, the order of `params` is the order in the dialog.
     pub group: Option<String>,
-    /// The word id (MF2) of the text of the field (`help`); `None` when not declared.
-    pub help: Option<String>,
+    /// The word id (MF2) of the text of the field (`hint`); `None` when not declared.
+    pub hint: Option<String>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).

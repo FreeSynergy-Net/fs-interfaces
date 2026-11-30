@@ -1,8 +1,8 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `help`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `hint`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `access`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group` or `help` is `None`, missing `choices` is empty, an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group` or `hint` is `None`, missing `choices` is empty, an unknown art is
 //! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
@@ -82,7 +82,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         max: p.get("max").and_then(Value::as_f64),
         choices: read_choices(p),
         group: text_of(p, "group"),
-        help: text_of(p, "help"),
+        hint: text_of(p, "hint"),
     })
 }
 
