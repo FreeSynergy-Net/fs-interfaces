@@ -1948,6 +1948,7 @@ fn enum_types_capnp_basic_type(v: ::fs_types::types_capnp::BasicType) -> Value<'
         ::fs_types::types_capnp::BasicType::Whole => Value::Enum("whole"),
         ::fs_types::types_capnp::BasicType::Time => Value::Enum("time"),
         ::fs_types::types_capnp::BasicType::Color => Value::Enum("color"),
+        ::fs_types::types_capnp::BasicType::TimeZone => Value::Enum("time-zone"),
         #[allow(unreachable_patterns)]
         _ => Value::UnknownEnum(v as u16),
     }

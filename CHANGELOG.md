@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## Unreleased
+
+- Only the pin changes: `fs-types` lifted to rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), `fs-jscalendar` to c29609b193ab268927d506bd12481589757f6472 (same fs-types), the `fs-release` workflow pin to 7659dcc1074c81c8197af1d204b3425f0d78e6fe. Regenerated `tasks_cli.rs`/`tasks_mcp.rs` (new `BasicType::TimeZone` of fs-types 0.0.8).
+- Auf Deutsch: Nur der Pin aendert sich: `fs-types` auf rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), der `fs-release`-Workflow-Pin auf 7659dcc1074c81c8197af1d204b3425f0d78e6fe. Regeneriert: `tasks_cli.rs`/`tasks_mcp.rs` (neues `BasicType::TimeZone` aus fs-types 0.0.8).
+
 ## 0.3.0
 
 - `fs-module`, command access, revert and alternatives, plus `default`/`repeats`/`order` per parameter (no wire change, no schema change; `commands.json` only appended, but a BREAK in 0.x for Rust: public fields added to `DeclaredCommand` and `Param`; written with AI help, Claude Sonnet 5.5 as builder, worker; Pattern: Tolerant Reader + Value Object). New `fs_module::Access` (`#[non_exhaustive]`: `Read`, `Write`, `Delete`, `Other(String)`); `DeclaredCommand` gets `access: Option<Access>` (the `"access"` the files carry already; `Delete` = destructive for the host), `revert: Option<String>` (command key that takes it back, e.g. `task.restore`; without it the host asks first, with it it offers undo) and `one_of: Vec<Vec<String>>` (`[["record","id"]]`: at least one of each inner list must be given, not counted as required one by one). `Param` gets `default: Vec<String>`, `repeats: bool` (`single-record@1.2.0`) and `order: Option<f64>` (a number, never an integer, as in forms.txt; words of `fields-in-groups@1.0.0`). Missing = `None`/empty/`false`; a wrong type is read as missing, no panic. `DeclaredCommand` and `CommandKind` now derive `Default`. Not taken: `locked` per parameter (no source in `commands.json`). Old `commands.json` read unchanged. Note for other repos: a `DeclaredCommand { .. }` literal needs the new fields or `..Default::default()` at the next pin.
