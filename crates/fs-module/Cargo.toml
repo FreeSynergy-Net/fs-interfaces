@@ -20,8 +20,8 @@ fs-interfaces = { path = "../fs-interfaces", version = "0.3.0" }
 capnp-rpc = "0.27"
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); the same pin as fs-interfaces, ONE fs-types in the lock.
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-events; no zone parser of our own.
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", version = "0.0.7", rev = "c29609b193ab268927d506bd12481589757f6472" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb" }
+fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", version = "0.0.7", rev = "99432936d6b1f546311cdb9438df3d9814f5e680" }
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

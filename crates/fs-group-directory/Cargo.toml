@@ -14,7 +14,7 @@ async-trait = "0.1"
 # The first people of the sample are entries of the directory sample (one source of names): reference by IRI.
 fs-person-directory = { path = "../fs-person-directory" }
 # Same fs-types tag as fs-interfaces and fs-person-directory.
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb" }
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }

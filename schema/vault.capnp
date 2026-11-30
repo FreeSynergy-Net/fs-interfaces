@@ -18,6 +18,9 @@
 # * "Only a person" for `showOnce` is a promise of this contract only: it is enforced by fs-module-vault (TS-2) and fs-forms (TS-3), not by this file.
 # * Only a person writes (ADR 0054): the vault checks the peer identity (trusted path) before every method.
 # * `forget` is logical at once and physical after the next key run (ADR 0108 E3); the answer does not claim more.
+# * `lock` is the end of the vault process: the key is dropped (zeroize), the store is closed and the service stops; the next connection starts it anew and it fetches the key again. So there is no `unlock` in this contract.
+# * Order of reading an answer of `lease` (and of `showOnce`, `confirm`): the caller checks `problem` FIRST; only when it is not set is `lease` (or `value`) present. A refused `lease` has an empty `lease` field. Methods without a `problem` field refuse with an RPC error.
+# * `list(owner)`: `owner` must be "me" (the person of this vault). It is never chosen by the caller; any other owner is refused with the RPC error `not-owner`.
 #
 # Evolution rules (Cap'n Proto): never renumber or remove fields/methods; only append. The old methods with a clear-text
 # secret in streaming, messenger and surveys stay as they are; the vault adds methods with a `SecretId` next to them.
@@ -79,6 +82,9 @@ interface Vault {
 
   # --- use without reading it out
   # Checks the peer identity against `EntryMeta.allowed` and the state `active`. `problem` is set when refused (no lease then).
+  # `purpose` says why the lease is asked: 1 to 3 words joined by dots (`deploy.broadcast-start`), each `[a-z][a-z0-9-]*` with at most 24
+  # characters, at most 64 in all, and never a run of 16 or more hex digits. A naming contract for the caller, not a proof: a caller
+  # must never put a value here (fs-vault `meta.rs`, `Purpose`).
   lease    @2 (id :SecretId, purpose :Text) -> (lease :Lease, problem :C.Problem);
 
   # --- show once (only the secret display of the forms, only a person, only while `shown` is false)
@@ -99,4 +105,9 @@ interface Vault {
   # --- read without the value
   meta     @10 (id :SecretId) -> (meta :EntryMeta);
   list     @11 (owner :Text) -> (items :List(EntryMeta));
+
+  # --- give up a rotation (appended @12, nothing renumbered)
+  # Pattern: Command (the undo of `rotate`). Rotating -> active with the OLD value kept, the pending one wiped. Without it an entry whose
+  # `submit` never comes would stay in `rotating` for good. Only a person, like `rotate`.
+  cancelRotate @12 (id :SecretId) -> ();
 }

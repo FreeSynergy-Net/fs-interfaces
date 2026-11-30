@@ -90,6 +90,7 @@ vault.generate | Generate a secret | planned | Making a secret in the vault itse
 vault.lease | Use a secret | planned | A permitted program gets a short-lived lease on a secret for one use (a connection), never the value to keep
 vault.show-once | Show a secret once | planned | Showing a secret to a person one time, only in the secret display of the forms
 vault.rotate | Rotate a secret | planned | Replacing the value of a secret under the same id; the old value is wiped after the new one is confirmed
+vault.cancel-rotate | Give up a rotation | planned | Giving up a rotation that was asked for: the old value stays, the pending one is wiped. Only a person may do this
 vault.disable | Block a secret | planned | Blocking and unblocking one secret
 vault.lock | Lock the vault | planned | The quick lock: the vault key leaves the memory
 vault.forget | Forget a secret | planned | Forgetting a secret: gone at once for every user, physically after the next key run
