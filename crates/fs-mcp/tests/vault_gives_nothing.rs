@@ -19,6 +19,14 @@ use serde_json::{Value, json};
 use support::canary::calls::StoreCalls;
 use support::real::{contracts, marks};
 
+/// `common.capnp` too: without it `Uuid` (inside `SecretId`) is "unclear" and holds every method with an id back for a reason that is not a lock.
+fn common_contract() -> Contract {
+    contracts()
+        .into_iter()
+        .find(|c| c.file == "common")
+        .expect("schema/common.capnp is read")
+}
+
 fn vault_contract() -> Contract {
     contracts()
         .into_iter()
@@ -64,7 +72,7 @@ fn table() -> &'static [ToolSpec] {
 
 fn catalog(risk: &dyn RiskSource, blocklist: Blocklist) -> Catalog {
     Generator::new(risk, blocklist)
-        .generate(&[vault_contract()])
+        .generate(&[common_contract(), vault_contract()])
         .expect("generation works")
 }
 
@@ -143,7 +151,7 @@ fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
     // a human release lifts the screen for the three interfaces; no marks otherwise: only the fixed list is left
     let lifted = MarkFiles::from_sources(&[(
         "vault",
-        "[release]\n\"Vault\" = \"test\"\n\"Lease\" = \"test\"\n\"SecretInput\" = \"test\"\n",
+        "[release]\n\"Vault\" = \"test\"\n\"Lease\" = \"test\"\n\"SecretInput\" = \"test\"\n\"SecretId\" = \"test\"\n",
     )])
     .unwrap();
     let c = catalog(&lifted, Blocklist::standard());
@@ -155,6 +163,17 @@ fn the_fixed_list_alone_holds_with_the_screen_lifted_and_no_marks() {
         c.tools
             .iter()
             .any(|t| t.source.as_str().starts_with("vault/"))
+    );
+    // the methods with a `SecretId` (cancelRotate @12, forget, disable, ...) are tools too once the fixed list is gone: only the fixed list held them
+    assert!(
+        c.tools
+            .iter()
+            .any(|t| t.source.as_str() == "vault/Vault.cancelRotate"),
+        "cancelRotate without the fixed list: {:?}",
+        c.tools
+            .iter()
+            .map(|t| t.source.to_string())
+            .collect::<Vec<_>>()
     );
 }
 

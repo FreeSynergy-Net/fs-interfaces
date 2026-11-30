@@ -20,7 +20,7 @@
 # * `forget` is logical at once and physical after the next key run (ADR 0108 E3); the answer does not claim more.
 # * `lock` is the end of the vault process: the key is dropped (zeroize), the store is closed and the service stops; the next connection starts it anew and it fetches the key again. So there is no `unlock` in this contract.
 # * Order of reading an answer of `lease` (and of `showOnce`, `confirm`): the caller checks `problem` FIRST; only when it is not set is `lease` (or `value`) present. A refused `lease` has an empty `lease` field. Methods without a `problem` field refuse with an RPC error.
-# * `list(owner)`: `owner` must be "me" (the person of this vault). It is never chosen by the caller; any other owner is refused with the RPC error `not-owner`.
+# * `list(owner)`: `owner` must be the IRI of the vault's own person ("me", resolved by the service). It is never chosen by the caller; any other owner is refused with the RPC error `not-owner`.
 #
 # Evolution rules (Cap'n Proto): never renumber or remove fields/methods; only append. The old methods with a clear-text
 # secret in streaming, messenger and surveys stay as they are; the vault adds methods with a `SecretId` next to them.
@@ -41,7 +41,7 @@ struct SecretId { id @0 :Uuid; }
 enum EntryState {
   active    @0;
   disabled  @1;                  # no lease and no showOnce until `enable`
-  rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm`
+  rotating  @2;                  # a new value was asked for; the old one is wiped after `confirm` or dropped by `cancelRotate`
   forgotten @3;
 }
 
