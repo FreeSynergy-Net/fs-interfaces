@@ -1,12 +1,12 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `hint`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `hint`, `default`, `repeats`, `order`, and per command `access`, `revert` and `one_of`.
 //!
-//! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `access`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group` or `hint` is `None`, missing `choices` is empty, an unknown art is
+//! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
+//! missing `label`, `type`, `min`, `max`, `group`, `hint`, `order`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false`, an unknown art is
 //! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
-use crate::fixture::{Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::fixture::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.
@@ -62,6 +62,12 @@ pub fn read_commands(
                 label: c.get("label").and_then(Value::as_str).map(str::to_owned),
                 kind: kind_of(key),
                 params,
+                access: c
+                    .get("access")
+                    .and_then(Value::as_str)
+                    .map(Access::from_word),
+                revert: text_of(c, "revert"),
+                one_of: read_one_of(c),
             })
         })
         .collect()
@@ -83,11 +89,51 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         choices: read_choices(p),
         group: text_of(p, "group"),
         hint: text_of(p, "hint"),
+        default: read_default(p),
+        repeats: p.get("repeats").and_then(Value::as_bool).unwrap_or(false),
+        order: p.get("order").and_then(Value::as_i64),
     })
 }
 
 fn text_of(p: &Value, key: &str) -> Option<String> {
     p.get(key).and_then(Value::as_str).map(str::to_owned)
+}
+
+/// `default`: a list of texts, numbers or flags (read as text), or one such value (= one entry); anything else = empty, an entry of another type is skipped.
+fn read_default(p: &Value) -> Vec<String> {
+    fn one(v: &Value) -> Option<String> {
+        match v {
+            Value::String(s) => Some(s.clone()),
+            Value::Number(n) => Some(n.to_string()),
+            Value::Bool(b) => Some(b.to_string()),
+            _ => None,
+        }
+    }
+    match p.get("default") {
+        Some(Value::Array(list)) => list.iter().filter_map(one).collect(),
+        Some(v) => one(v).into_iter().collect(),
+        None => Vec::new(),
+    }
+}
+
+/// `one_of`: a list of lists of names; not a list = empty, an inner entry that is not a list is skipped, a non-text name in an inner list is skipped, an inner list left empty is dropped (never a panic, never an error).
+fn read_one_of(c: &Value) -> Vec<Vec<String>> {
+    c.get("one_of")
+        .and_then(Value::as_array)
+        .map(|groups| {
+            groups
+                .iter()
+                .filter_map(Value::as_array)
+                .map(|g| {
+                    g.iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                })
+                .filter(|g| !g.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// `choices`: a list of `{ "value", "label" }`; no list = empty, an entry without both texts is skipped (never a panic, never an error).

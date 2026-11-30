@@ -1,7 +1,7 @@
 //! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
 
 use fs_interfaces::forms::Art;
-use fs_module::{Choice, CommandKind, ParamKind, read_commands};
+use fs_module::{Access, Choice, CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -133,6 +133,7 @@ fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
             // a `hint` at a parameter must not be there in the old files (or the check below would hide a read)
             let raw_params = raw["params"].as_array().map_or(0, Vec::len);
             assert_eq!(cmd.params.len(), raw_params, "{}", cmd.key);
+            assert!(cmd.revert.is_none() && cmd.one_of.is_empty(), "{}", cmd.key);
             for p in &cmd.params {
                 // nothing of the new fields appears in the old files
                 assert!(
@@ -141,6 +142,11 @@ fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
                     cmd.key
                 );
                 assert!(p.group.is_none() && p.hint.is_none(), "{}", cmd.key);
+                assert!(
+                    p.default.is_empty() && !p.repeats && p.order.is_none(),
+                    "{}",
+                    cmd.key
+                );
             }
         }
     }
@@ -157,4 +163,77 @@ fn the_person_commands_carry_real_parameters_and_read_with_their_art() {
         assert!(!cmd.params.is_empty(), "{key} has params");
         assert!(cmd.params.iter().all(|p| !p.name.is_empty()));
     }
+}
+
+#[test]
+fn access_is_read_from_the_real_files_and_delete_is_the_destructive_one() {
+    let person = read_commands(include_str!("data/person-commands.json"), set).unwrap();
+    let planning = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
+    let access = |list: &[fs_module::DeclaredCommand], key: &str| {
+        list.iter().find(|c| c.key == key).unwrap().access.clone()
+    };
+    assert_eq!(access(&person, "person.delete"), Some(Access::Delete));
+    assert_eq!(access(&person, "person.update"), Some(Access::Write));
+    assert_eq!(access(&planning, "task.delete"), Some(Access::Delete));
+    assert_eq!(access(&planning, "card.move"), Some(Access::Write));
+}
+
+#[test]
+fn access_revert_one_of_and_the_param_words_are_read() {
+    let json = r#"{ "commands": [
+      { "capability": "task.delete", "access": "delete", "revert": "task.restore",
+        "params": [ { "path": "id", "required": true } ] },
+      { "capability": "person.update", "access": "write",
+        "one_of": [ ["record", "id"], ["a", 5, "b"], "x", [] ],
+        "params": [ { "path": "record" }, { "path": "id" },
+          { "path": "email", "type": "text", "repeats": true, "order": 3, "default": ["a@b.c", "d@e.f"] },
+          { "path": "n", "default": 7, "order": 1 },
+          { "path": "one", "default": "x" } ] },
+      { "capability": "x.peek", "access": "read" },
+      { "capability": "x.future", "access": "teleport" } ] }"#;
+    let c = read_commands(json, set).unwrap();
+    assert_eq!(c[0].access, Some(Access::Delete));
+    assert_eq!(c[0].revert.as_deref(), Some("task.restore"));
+    assert_eq!(c[0].one_of.len(), 0);
+    assert_eq!(c[1].access, Some(Access::Write));
+    assert_eq!(c[1].revert, None);
+    assert_eq!(
+        c[1].one_of,
+        vec![
+            vec!["record".to_owned(), "id".to_owned()],
+            vec!["a".to_owned(), "b".to_owned()]
+        ]
+    );
+    let p = &c[1].params;
+    assert!(p[0].default.is_empty() && !p[0].repeats && p[0].order.is_none());
+    assert!(p[2].repeats);
+    assert_eq!(p[2].order, Some(3));
+    assert_eq!(p[2].default, vec!["a@b.c", "d@e.f"]);
+    assert_eq!(
+        (p[3].default.clone(), p[3].order),
+        (vec!["7".to_owned()], Some(1))
+    );
+    assert_eq!(p[4].default, vec!["x"]);
+    assert_eq!(c[2].access, Some(Access::Read));
+    assert_eq!(c[3].access, Some(Access::Other("teleport".into())));
+}
+
+#[test]
+fn missing_access_revert_and_one_of_are_none_or_empty() {
+    let json = r#"{ "commands": [ { "capability": "a.b" } ] }"#;
+    let c = &read_commands(json, set).unwrap()[0];
+    assert!(c.access.is_none() && c.revert.is_none() && c.one_of.is_empty());
+}
+
+#[test]
+fn a_broken_type_of_access_revert_one_of_and_param_words_is_read_as_missing() {
+    let json = r#"{ "commands": [ { "capability": "a.b", "access": 3, "revert": ["x"], "one_of": "record",
+      "params": [ { "path": "p", "repeats": "yes", "order": "first", "default": {"a": 1} },
+                  { "path": "q", "order": 1.5, "default": [1, null, [2], true] } ] } ] }"#;
+    let c = &read_commands(json, set).unwrap()[0];
+    assert!(c.access.is_none() && c.revert.is_none() && c.one_of.is_empty());
+    let p = &c.params;
+    assert!(!p[0].repeats && p[0].order.is_none() && p[0].default.is_empty());
+    assert_eq!(p[1].order, None);
+    assert_eq!(p[1].default, vec!["1", "true"]);
 }

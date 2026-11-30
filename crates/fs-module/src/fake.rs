@@ -153,24 +153,28 @@ impl FakeSource {
                 label: None,
                 kind: CommandKind::Record,
                 params: vec![p("column", true), p("after", false), p("before", false)],
+                ..DeclaredCommand::default()
             },
             DeclaredCommand {
                 key: SET_LOCKED.into(),
                 label: None,
                 kind: CommandKind::Set,
                 params: vec![],
+                ..DeclaredCommand::default()
             },
             DeclaredCommand {
                 key: "card.delete".into(),
                 label: None,
                 kind: CommandKind::Record,
                 params: vec![],
+                ..DeclaredCommand::default()
             },
             DeclaredCommand {
                 key: "card.create".into(),
                 label: None,
                 kind: CommandKind::Set,
                 params: vec![p("title", true), p("column", true), p("lane", false)],
+                ..DeclaredCommand::default()
             },
         ]
     }
