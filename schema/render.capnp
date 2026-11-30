@@ -2,19 +2,32 @@
 #
 # STATUS: DRAFT (ADR 0045: draft -> tested by >= 2 independent consumers -> 1.0 -> only version jumps). Owner program: fs-runner-html.
 # Lives in fs-interfaces (ADR 0045, 0050). Consumers so far: none (0 of 2; planned: the HTML mode of fs-themes, the help preview of fs-texts).
-# Provider: fs-runner-html (its own process; the engine behind it, Blitz or another, is the provider's business and never part of this file).
+# Provider: fs-runner-html (its own process; the engine behind it is the provider's business and never part of this file).
 #
 # One call, one picture: HTML/CSS as text or as a `file:` / `data:` address, a surface (width, height) and a scale go in; an RGBA8 picture comes out.
 #
 # * Stateless. The provider keeps nothing between two calls; the same request gives the same picture (as far as the engine is deterministic).
-# * No network, no script, ever, as far as this contract goes: there is no field to switch either on. A provider answers an address with a scheme
-#   other than `file:` or `data:` with a `Problem` of type `unsupportedProblemType` (status 501, `detail` = the capability id `render.html.net`),
-#   scripts are not run (`render.html.script`). Both are reported by `supportReport` as `supported = false`; nobody hands the provider what it cannot do.
-# * Files: only below `root`. A `file:` address that points outside `root` (also by `..` or by a link) is refused with a Problem of status 403.
-#   `root` empty = no `file:` address is read at all.
+# * No network, no script, ever, as far as this contract goes: there is no field to switch either on. Both are reported by `supportReport`
+#   as `supported = false` (`render.html.net`, `render.html.script`); nobody hands the provider what it cannot do.
+# * Top address versus sub-resources: a `Source.address` with a scheme other than `file:` / `data:`, or a `file:` address outside `root`, is
+#   refused as a whole: `problem` (type `unsupportedProblemType`, status 501, `detail` = `render.html.net`, for another scheme;
+#   `outsideRootProblemType`, status 403, for a path outside `root`), no picture. A sub-resource of the page (`<img>`, `<link>`, `url()`,
+#   `@import`, a font) with another scheme or outside `root` is never loaded and only gives an entry in `warnings`; the picture is there.
+# * Files: only below `root` (see `RenderRequest.root`). The check happens when the file is opened (no string comparison of paths, no gap
+#   between check and use, links and `..` do not lead out); this is a duty of the provider.
 # * Errors: a method that cannot give a picture sets `problem` (RFC 9457, `common.capnp`) and `image` is empty (width and height 0). The caller
-#   checks `problem` FIRST (`problem.type` empty = no problem). Things that did not stop the picture (a blocked address, a CSS part the engine
-#   does not know) come in `warnings`, each a `Problem`; the picture is there.
+#   checks `problem` FIRST (`problem.type` empty = no problem); a provider always sets the `type` of a problem, never only the `status`.
+#   Problem types of this contract: `invalidRequestProblemType` (400), `outsideRootProblemType` (403), `tooLargeProblemType` (413),
+#   and `unsupportedProblemType` of `common.capnp` (501).
+# * Sizes (the provider checks all of this BEFORE it draws and before any buffer is allocated, in 64 bit with checks for overflow):
+#     - `scale` NaN, infinite or < 0, or `width` 0: 400 (`invalidRequestProblemType`). `scale` 0 means 1.0.
+#     - `height_eff` = `Surface.height`; with `height` 0 it is the height of the content, CUT at the effective maximum (not refused):
+#       the effective maximum is the smaller of `Surface.maxHeight` (0 = not set) and `Limits.maxHeight`.
+#     - `w` = ceil(`width` * `scale`), `h` = ceil(`height_eff` * `scale`): rounding is always upwards.
+#     - `width` > `Limits.maxWidth`, an explicit `height` > `Limits.maxHeight`, `scale` > `Limits.maxScale`, `w * h` > `Limits.maxPixels`,
+#       or `w * h * 4` not fitting `usize`: 413 (`tooLargeProblemType`), no picture.
+#     - The consumer does not trust the answer: it checks `rgba8.len() == width * height * 4` (with checked multiplication) and treats
+#       any other length as an error.
 # * The picture is an ephemeral display value, not a stored image; storing it is the job of the picture module (ADR "Bilder"), not of this contract.
 # * No toolkit or GPU type in this file (no window, texture, device or surface handle): only numbers, text and bytes.
 #
@@ -25,7 +38,11 @@ using C = import "common.capnp";
 using Problem = C.Problem;
 using SupportReport = C.SupportReport;
 
-# Pattern: State – the colour scheme the page is rendered for; it answers `@media (prefers-color-scheme)` of the page.
+const invalidRequestProblemType :Text = "https://freesynergy.net/problems/render/invalid-request";   # 400
+const outsideRootProblemType    :Text = "https://freesynergy.net/problems/render/outside-root";      # 403
+const tooLargeProblemType       :Text = "https://freesynergy.net/problems/render/too-large";         # 413
+
+# Pattern: Value object (an enumeration) – the colour scheme the page is rendered for; it answers `@media (prefers-color-scheme)` of the page.
 enum ColorScheme {
   light @0;
   dark  @1;
@@ -35,53 +52,57 @@ enum ColorScheme {
 struct Source {
   union {
     html    @0 :Text;       # the HTML text itself (CSS may be inside or linked by `file:` / `data:` below `root`)
-    address @1 :Text;       # `file:` (below `root` only) or `data:`; any other scheme is refused (see the top of this file)
+    address @1 :Text;       # `file:` (below `root` only) or `data:`; any other scheme is refused (see the top of this file). A relative
+                            # `file:` reference is read relative to `root`.
   }
 }
 
 # Pattern: Value object – the size of the drawing area in CSS pixels (before `scale`).
 struct Surface {
-  width     @0 :UInt32;     # CSS pixels; 0 is refused (`problem` status 400)
-  height    @1 :UInt32;     # CSS pixels; 0 = as high as the content, but at most `maxHeight`
-  maxHeight @2 :UInt32;     # upper limit for `height` 0 and for a `height` that is larger; 0 = the provider's own limit (see `Limits`)
+  width     @0 :UInt32;     # CSS pixels; 0 is refused (400)
+  height    @1 :UInt32;     # CSS pixels; 0 = as high as the content, cut at the effective maximum (see the top of this file)
+  maxHeight @2 :UInt32;     # upper limit for `height` 0; 0 = not set (the provider's `Limits.maxHeight` applies)
 }
 
 # Pattern: Value object – one request: everything needed for one picture.
 struct RenderRequest {
   source          @0 :Source;
-  root            @1 :Text;            # directory (path or `file:` address) below which files may be read; empty = no file is read
+  root            @1 :Text;            # an ABSOLUTE directory path (no `file:` address, no relative path) below which files may be read; empty = no file is read
   surface         @2 :Surface;
-  scale           @3 :Float32;         # device pixels per CSS pixel (1.0 = as is, 2.0 = double); 0 = 1.0
+  scale           @3 :Float32;         # device pixels per CSS pixel (1.0 = as is, 2.0 = double); 0 = 1.0; NaN, infinite or < 0 is refused (400)
   colorScheme     @4 :ColorScheme;
   userStylesheets @5 :List(Text);      # CSS texts laid over the page (e.g. a theme); no addresses, no `@import` of a network address
 }
 
 # Pattern: Value object – a picture in memory: RGBA, 8 bits per channel, rows from top to bottom, no padding between rows
-# (`rgba8` holds exactly width * height * 4 bytes). Not a toolkit type; a consumer wraps it in its own.
+# (`rgba8` holds exactly width * height * 4 bytes). Colour space sRGB (as CSS), STRAIGHT alpha (colour channels are NOT multiplied by alpha).
+# An engine that draws with premultiplied alpha is converted once, by the adapter inside the provider; no consumer has to know.
+# Not a toolkit type; a consumer wraps it in its own.
 struct Image {
-  width         @0 :UInt32;          # device pixels (surface width * scale, rounded)
-  height        @1 :UInt32;
+  width         @0 :UInt32;          # device pixels: ceil(surface width * scale)
+  height        @1 :UInt32;          # device pixels: ceil(effective surface height * scale)
   rgba8         @2 :Data;
-  premultiplied @3 :Bool;            # true = colour channels are multiplied by alpha; false = straight alpha
+  # @3 is not used (a flag for premultiplied alpha was dropped before the first release; the form is fixed above).
 }
 
 # Pattern: Value object – the answer of `render`; read `problem` first.
 struct RenderResult {
   image    @0 :Image;
   problem  @1 :Problem;              # set (type not empty) = no picture
-  warnings @2 :List(Problem);        # things that did not stop the picture: a refused address, an unknown CSS part
+  warnings @2 :List(Problem);        # things that did not stop the picture: a refused sub-resource, an unknown CSS part
 }
 
 # Pattern: Value object – what the provider will do at most; asked before a request is made, so that no request is sent that must fail.
 struct Limits {
   maxWidth   @0 :UInt32;             # CSS pixels
   maxHeight  @1 :UInt32;
-  maxPixels  @2 :UInt64;             # device pixels of one picture (width * height * scale squared)
+  maxPixels  @2 :UInt64;             # device pixels of one picture (w * h, see the top of this file). `maxPixels * 4` must stay below the message
+                                     # limit of the transport (Cap'n Proto reader default 64 MiB): a 4096 x 4096 picture (64 MiB) does not fit it
   maxScale   @3 :Float32;
 }
 
-# Pattern: Adapter behind a Facade – the one door to an HTML renderer: the engine behind it (Blitz, later perhaps another) is adapted to
-# this interface and can be exchanged without a consumer noticing; the process is the facade. Stateless: one call = one picture.
+# Pattern: Adapter behind a Facade – the one door to an HTML renderer: this interface is the facade (and the port); the engine behind it
+# is adapted inside the provider and can be exchanged without a consumer noticing. Stateless: one call = one picture.
 # Capability ids (ADR 0068): `render.html` (the call), and, as entries of `supportReport` only, `render.html.net` and `render.html.script`
 # (both always `supported = false`), `render.html.css.<part>` (a CSS part the engine does not draw, e.g. `render.html.css.container-queries`).
 interface Renderer {
