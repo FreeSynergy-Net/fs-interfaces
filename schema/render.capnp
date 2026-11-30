@@ -18,7 +18,7 @@
 # * Errors: a method that cannot give a picture sets `problem` (RFC 9457, `common.capnp`) and `image` is empty (width and height 0). The caller
 #   checks `problem` FIRST (`problem.type` empty = no problem); a provider always sets the `type` of a problem, never only the `status`.
 #   Problem types of this contract: `invalidRequestProblemType` (400), `outsideRootProblemType` (403), `tooLargeProblemType` (413),
-#   and `unsupportedProblemType` of `common.capnp` (501).
+#   `deadlineProblemType` (504), and `unsupportedProblemType` of `common.capnp` (501).
 # * Sizes (the provider checks all of this BEFORE it draws and before any buffer is allocated, in 64 bit with checks for overflow):
 #     - `scale` NaN, infinite or < 0, or `width` 0: 400 (`invalidRequestProblemType`). `scale` 0 means 1.0.
 #     - `height_eff` = `Surface.height`; with `height` 0 it is the height of the content, CUT at the effective maximum (not refused):
@@ -28,15 +28,25 @@
 #       and converted to an integer. Nobody multiplies in f32. Example: width 1200, scale 1.1 (as f32 = 1.10000002384...): in f64 the product is
 #       1320.0000286..., ceil = 1321; a multiplication in f32 would round to exactly 1320.0 and give 1320. The contract says 1321.
 #     - `height` 0 and the layout: the page is laid out with a viewport height of 800 CSS pixels (so `100vh` of a page counts as 800 and is no
-#       reason for a refusal), then the picture is cut to the height of the content, at most the effective maximum. A page of `100vh` therefore
+#       reason for a refusal), then the picture is cut to the height of the content, at most the effective maximum. The height of the content
+#       can be fractional: it is first rounded UP (ceil) to whole CSS pixels, THEN (like every other size) multiplied by `scale` in f64 and
+#       ceil again (`h` above); the maximum is applied to the whole-pixel value. A page of `100vh` therefore
 #       gives a picture 800 CSS pixels high (times `scale`, ceil), not the height of its content. A caller that wants another height gives `height`.
-#     - Request texts (checked by the same rule, 413 `tooLargeProblemType`, before any parsing or drawing): the HTML text of `Source.html` over
-#       `Limits.maxHtmlBytes`; a `userStylesheets` entry over `Limits.maxStylesheetBytes`; more entries than `Limits.maxStylesheets`; all
-#       entries together over `Limits.maxStylesheetsTotalBytes`. The unit is bytes of the UTF-8 text. A limit of 0 means "this provider sets no
-#       limit of its own" (the transport limit still holds).
+#     - Request texts (413 `tooLargeProblemType`, checked before any parsing or drawing): `Limits.maxHtmlBytes` holds for the HTML DOCUMENT, no
+#       matter whether it comes as `Source.html` or by `Source.address`. A `file:` address below `root` is checked for its size BEFORE it is
+#       read (no read of more than the limit); for `data:` the DECODED bytes count. Over the limit: 413, no picture. A sub-resource that the
+#       page loads by `<link>`, `@import` or `url()` and that is over a limit (`Limits.maxStylesheetBytes` for a CSS file, `Limits.maxHtmlBytes`
+#       for an HTML file, the provider's own limit for pictures and fonts) is NOT loaded and only gives an entry in `warnings`; the picture is
+#       there. Further: a `userStylesheets` entry over `Limits.maxStylesheetBytes`; more entries than `Limits.maxStylesheets`; all entries
+#       together over `Limits.maxStylesheetsTotalBytes`: 413. The unit is bytes (UTF-8 for text).
+#     - Limits are finite (duty of the provider): a provider MUST enforce finite limits. In `Limits` the value 0 of `maxWidth`, `maxHeight`,
+#       `maxPixels` and `maxScale` (fields @0 to @3) is NOT "no limit": it means the provider offers nothing of that kind and every request
+#       is refused with 413 (a provider that draws sets them above 0). For @4 to @7 (`maxHtmlBytes`, `maxStylesheetBytes`, `maxStylesheets`,
+#       `maxStylesheetsTotalBytes`) 0 means "the provider chooses its own limit", which is still finite (at most what the transport carries);
+#       a consumer that needs the number reads it from the provider's documentation, not from 0.
 #     - Time: a provider MAY enforce a deadline per render (the contract names none; a page can lay out for very long). A render stopped by the
-#       provider's deadline is answered with a `problem` whose `type` is `tooLargeProblemType` (413), `detail` = `render.html.deadline`; no
-#       picture. Whether and how long is the provider's business and not part of `Limits`; a consumer sets its own call timeout anyway.
+#       provider's deadline is answered with a `problem` of `deadlineProblemType` (504); no picture. Whether and how long is the provider's
+#       business and not part of `Limits`; a consumer sets its own call timeout anyway.
 #     - `width` > `Limits.maxWidth`, an explicit `height` > `Limits.maxHeight`, `scale` > `Limits.maxScale`, `w * h` > `Limits.maxPixels`,
 #       or `w * h * 4` not fitting `usize`: 413 (`tooLargeProblemType`), no picture.
 #     - The consumer does not trust the answer: it checks `rgba8.len() == width * height * 4` (with checked multiplication) and treats
@@ -54,6 +64,7 @@ using SupportReport = C.SupportReport;
 const invalidRequestProblemType :Text = "https://freesynergy.net/problems/render/invalid-request";   # 400
 const outsideRootProblemType    :Text = "https://freesynergy.net/problems/render/outside-root";      # 403
 const tooLargeProblemType       :Text = "https://freesynergy.net/problems/render/too-large";         # 413
+const deadlineProblemType       :Text = "https://freesynergy.net/problems/render/deadline";          # 504
 
 # Pattern: Value object (an enumeration) – the colour scheme the page is rendered for; it answers `@media (prefers-color-scheme)` of the page.
 enum ColorScheme {
@@ -112,9 +123,9 @@ struct Limits {
   maxPixels  @2 :UInt64;             # device pixels of one picture (w * h, see the top of this file). `maxPixels * 4` must stay below the message
                                      # limit of the transport (Cap'n Proto reader default 64 MiB): a 4096 x 4096 picture (64 MiB) does not fit it
   maxScale   @3 :Float32;
-  # Request texts (appended; over a limit: 413 `tooLargeProblemType`, see the top of this file). Bytes of UTF-8; 0 = the provider sets none.
-  maxHtmlBytes              @4 :UInt64;   # `Source.html`
-  maxStylesheetBytes        @5 :UInt64;   # one entry of `RenderRequest.userStylesheets`
+  # Request texts (appended; over a limit: 413 `tooLargeProblemType`, see the top of this file). Bytes; 0 = the provider chooses its own, finite limit.
+  maxHtmlBytes              @4 :UInt64;   # the HTML document (`Source.html`, or the file / `data:` of `Source.address`, decoded)
+  maxStylesheetBytes        @5 :UInt64;   # one entry of `RenderRequest.userStylesheets`, and one CSS file loaded by the page
   maxStylesheets            @6 :UInt32;   # number of entries of `RenderRequest.userStylesheets`
   maxStylesheetsTotalBytes  @7 :UInt64;   # all entries of `userStylesheets` together
 }

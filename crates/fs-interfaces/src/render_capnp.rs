@@ -7,6 +7,7 @@
 pub const INVALID_REQUEST_PROBLEM_TYPE: &str = "https://freesynergy.net/problems/render/invalid-request";
 pub const OUTSIDE_ROOT_PROBLEM_TYPE: &str = "https://freesynergy.net/problems/render/outside-root";
 pub const TOO_LARGE_PROBLEM_TYPE: &str = "https://freesynergy.net/problems/render/too-large";
+pub const DEADLINE_PROBLEM_TYPE: &str = "https://freesynergy.net/problems/render/deadline";
 
 #[repr(u16)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,7 +47,7 @@ pub(crate) static ENCODED_NODE: [::capnp::Word; 27] = [
     ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-    ::capnp::word(69, 23, 0, 0, 113, 23, 0, 0),
+    ::capnp::word(249, 28, 0, 0, 37, 29, 0, 0),
     ::capnp::word(21, 0, 0, 0, 202, 0, 0, 0),
     ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
     ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -281,7 +282,7 @@ pub mod source {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(1, 0, 7, 0, 0, 0, 2, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(196, 23, 0, 0, 43, 25, 0, 0),
+            ::capnp::word(120, 29, 0, 0, 223, 30, 0, 0),
             ::capnp::word(21, 0, 0, 0, 162, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -523,7 +524,7 @@ pub mod surface {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(0, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(134, 25, 0, 0, 197, 26, 0, 0),
+            ::capnp::word(58, 31, 0, 0, 121, 32, 0, 0),
             ::capnp::word(21, 0, 0, 0, 170, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -866,7 +867,7 @@ pub mod render_request {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(4, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(19, 27, 0, 0, 68, 29, 0, 0),
+            ::capnp::word(199, 32, 0, 0, 248, 34, 0, 0),
             ::capnp::word(21, 0, 0, 0, 218, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1185,7 +1186,7 @@ pub mod image {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(1, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(6, 31, 0, 0, 82, 32, 0, 0),
+            ::capnp::word(186, 36, 0, 0, 6, 38, 0, 0),
             ::capnp::word(21, 0, 0, 0, 154, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1479,7 +1480,7 @@ pub mod render_result {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(3, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(158, 32, 0, 0, 141, 33, 0, 0),
+            ::capnp::word(82, 38, 0, 0, 65, 39, 0, 0),
             ::capnp::word(21, 0, 0, 0, 210, 0, 0, 0),
             ::capnp::word(33, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
@@ -1797,7 +1798,7 @@ pub mod limits {
             ::capnp::word(95, 15, 190, 235, 136, 73, 107, 178),
             ::capnp::word(0, 0, 7, 0, 0, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
-            ::capnp::word(25, 34, 0, 0, 196, 37, 0, 0),
+            ::capnp::word(205, 39, 0, 0, 240, 43, 0, 0),
             ::capnp::word(21, 0, 0, 0, 162, 0, 0, 0),
             ::capnp::word(29, 0, 0, 0, 7, 0, 0, 0),
             ::capnp::word(0, 0, 0, 0, 0, 0, 0, 0),
