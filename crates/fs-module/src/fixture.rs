@@ -2,6 +2,7 @@
 //!
 //! Pattern: Template Method (the rules are fixed, the fixture supplies client, declared forms and valid calls).
 
+use fs_interfaces::forms::Art;
 use fs_interfaces::formsource_capnp::form_source;
 
 /// Pattern: Template Method – die Regeln der Suite stehen fest, die Fixture liefert nur Client, erklärte Formen und gültige Beispielaufrufe.
@@ -128,38 +129,23 @@ pub enum CommandKind {
     Set,
 }
 
-/// The art of a parameter, as `commands.json` writes it (`"type"`): the basic arts of `forms.txt` (`text number flag time reference`).
+/// The art of a parameter, as `commands.json` writes it (`"type"`): the one list of arts of `forms.txt` ([`fs_interfaces::forms::Art`]; `Art::allowed_basics()` gives the basic types that may fill it).
 ///
-/// Pattern: Value Object – a closed word list with one open case, so a new art in a module never breaks an old reader.
+/// Pattern: Value Object – wraps the existing [`Art`] and adds one open case, so a new word in a module never breaks an old reader.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ParamKind {
-    /// `text`.
-    Text,
-    /// `number`.
-    Number,
-    /// `flag` (yes / no).
-    Flag,
-    /// `time`.
-    Time,
-    /// `reference` (to another record, a picture or a file).
-    Reference,
+    /// A word of the art list.
+    Art(Art),
     /// Any other word; kept as written, never refused.
     Other(String),
 }
 
 impl ParamKind {
-    /// Reads the word of `"type"`; an unknown word becomes [`ParamKind::Other`].
+    /// Reads the word of `"type"` through [`Art::parse`]; an unknown word becomes [`ParamKind::Other`].
     #[must_use]
     pub fn from_word(word: &str) -> Self {
-        match word {
-            "text" => Self::Text,
-            "number" => Self::Number,
-            "flag" => Self::Flag,
-            "time" => Self::Time,
-            "reference" => Self::Reference,
-            other => Self::Other(other.to_owned()),
-        }
+        Art::parse(word).map_or_else(|| Self::Other(word.to_owned()), Self::Art)
     }
 }
 

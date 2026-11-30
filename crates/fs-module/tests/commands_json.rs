@@ -1,5 +1,6 @@
 //! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
 
+use fs_interfaces::forms::Art;
 use fs_module::{CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
@@ -22,10 +23,10 @@ fn label_and_param_type_are_read() {
     assert_eq!(c[0].kind, CommandKind::Set);
     assert_eq!(c[0].params[0].name, "name");
     assert!(c[0].params[0].required);
-    assert_eq!(c[0].params[0].kind, Some(ParamKind::Text));
-    assert_eq!(c[0].params[1].kind, Some(ParamKind::Reference));
+    assert_eq!(c[0].params[0].kind, Some(ParamKind::Art(Art::Text)));
+    assert_eq!(c[0].params[1].kind, Some(ParamKind::Art(Art::Reference)));
     assert!(!c[0].params[1].required);
-    assert_eq!(c[0].params[2].kind, Some(ParamKind::Number));
+    assert_eq!(c[0].params[2].kind, Some(ParamKind::Art(Art::Number)));
 }
 
 #[test]
@@ -48,8 +49,8 @@ fn an_unknown_art_is_kept_as_other_and_known_words_map() {
       { "path": "p", "type": "gadget" }, { "path": "f", "type": "flag" }, { "path": "t", "type": "time" } ] } ] }"#;
     let c = read_commands(json, set).unwrap();
     assert_eq!(c[0].params[0].kind, Some(ParamKind::Other("gadget".into())));
-    assert_eq!(c[0].params[1].kind, Some(ParamKind::Flag));
-    assert_eq!(c[0].params[2].kind, Some(ParamKind::Time));
+    assert_eq!(c[0].params[1].kind, Some(ParamKind::Art(Art::Flag)));
+    assert_eq!(c[0].params[2].kind, Some(ParamKind::Art(Art::Time)));
 }
 
 #[test]

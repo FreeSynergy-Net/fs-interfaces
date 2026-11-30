@@ -43,7 +43,9 @@ impl Art {
         }
     }
 
-    pub(super) fn parse(word: &str) -> Option<Art> {
+    /// Reads the word of a catalog or of `commands.json` (`text`, `number`, `flag`, `time`, `reference`, `records`, `command`); any other word is `None`.
+    #[must_use]
+    pub fn parse(word: &str) -> Option<Art> {
         [
             Art::Records,
             Art::Text,
