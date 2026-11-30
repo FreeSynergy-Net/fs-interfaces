@@ -149,10 +149,21 @@ impl ParamKind {
     }
 }
 
+/// One answer of a choice parameter: the value that goes to the command and the word id of its label.
+///
+/// Pattern: Value Object – one entry of `choices` in `commands.json` (same idea as `choices` of `fields-in-groups.0.0`, JSON Schema `enum`; here with a word for each value).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Choice {
+    /// The text that goes to the command.
+    pub value: String,
+    /// The word id (MF2) of the label the dialog shows.
+    pub label: String,
+}
+
 /// One parameter of a command; `required` must be given.
 ///
-/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say).
-#[derive(Clone, Debug)]
+/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group` and `help` are optional and only appended; build a literal with `..Default::default()`.
+#[derive(Clone, Debug, Default)]
 pub struct Param {
     /// The field name.
     pub name: String,
@@ -160,6 +171,16 @@ pub struct Param {
     pub required: bool,
     /// The art of the field (`"type"` in `commands.json`); `None` when not declared.
     pub kind: Option<ParamKind>,
+    /// The lowest allowed value (`min`, JSON Schema `minimum`, as in `forms.txt`): for a number art the value itself, for a text art the length in characters; `None` = no limit.
+    pub min: Option<f64>,
+    /// The highest allowed value (`max`, JSON Schema `maximum`): same meaning as `min`; `None` = no limit.
+    pub max: Option<f64>,
+    /// The answers to pick from (`choices`); empty = free input. The order is the order in the dialog.
+    pub choices: Vec<Choice>,
+    /// The word id (MF2) of the group title in the dialog; parameters with the same value form one group, the order of `params` is the order in the dialog.
+    pub group: Option<String>,
+    /// The word id (MF2) of the text of the field (`help`); `None` when not declared.
+    pub help: Option<String>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).

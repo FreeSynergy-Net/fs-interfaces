@@ -1,0 +1,13 @@
+{
+  "module": "person",
+  "version": "0.0.1",
+  "contract": "person",
+  "scope": "own-contract",
+  "commands": [
+    {
+      "capability": "me.create", "call": "FormSource.invoke", "access": "write",
+      "params": [],
+      "help": { "topic": "person-me-create", "text": { "en": "Create the one person of this installation (the anchor). If it exists, the same person is answered and nothing is written. Nobody can name an actor: there is no argument; the log names the new person (the anchor) as the actor of its own birth. The connection only decides who may call (the same user).", "de": "Legt die eine Person dieser Installation an (den Anker). Gibt es sie schon, kommt dieselbe Person zurueck und nichts wird geschrieben. Der Niemand kann einen Akteur nennen: es gibt kein Argument; im Protokoll steht die neue Person (der Anker) als Akteur ihrer eigenen Geburt. Die Verbindung entscheidet nur, wer rufen darf (derselbe Benutzer)." } }
+    }
+  ]
+}

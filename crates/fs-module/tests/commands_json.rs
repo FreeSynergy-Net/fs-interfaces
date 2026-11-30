@@ -1,7 +1,7 @@
 //! `read_commands`: `label` and `"type"` are read; the old format (neither) stays valid; an unknown art is kept.
 
 use fs_interfaces::forms::Art;
-use fs_module::{CommandKind, ParamKind, read_commands};
+use fs_module::{Choice, CommandKind, ParamKind, read_commands};
 
 fn set(_: &str) -> CommandKind {
     CommandKind::Set
@@ -57,4 +57,89 @@ fn an_unknown_art_is_kept_as_other_and_known_words_map() {
 fn broken_input_is_an_error_not_a_panic() {
     assert!(read_commands("nope", set).is_err());
     assert!(read_commands(r#"{ "commands": [ { "params": [] } ] }"#, set).is_err());
+}
+
+#[test]
+fn dialog_fields_min_max_choices_group_help_are_read() {
+    let json = r#"{ "commands": [ { "capability": "task.edit", "params": [
+      { "path": "percentComplete", "type": "number", "min": 0, "max": 100, "group": "planning.group.progress", "help": "planning.help.percent" },
+      { "path": "priority", "type": "number", "min": 1, "max": 9.5 },
+      { "path": "state", "type": "text", "choices": [
+          { "value": "needs-action", "label": "planning.state.todo" },
+          { "value": "completed", "label": "planning.state.done" } ] } ] } ] }"#;
+    let p = &read_commands(json, set).unwrap()[0].params;
+    assert_eq!(p[0].min, Some(0.0));
+    assert_eq!(p[0].max, Some(100.0));
+    assert_eq!(p[0].group.as_deref(), Some("planning.group.progress"));
+    assert_eq!(p[0].help.as_deref(), Some("planning.help.percent"));
+    assert_eq!((p[1].min, p[1].max), (Some(1.0), Some(9.5)));
+    assert_eq!(
+        p[2].choices,
+        vec![
+            Choice {
+                value: "needs-action".into(),
+                label: "planning.state.todo".into()
+            },
+            Choice {
+                value: "completed".into(),
+                label: "planning.state.done".into()
+            },
+        ]
+    );
+}
+
+#[test]
+fn missing_dialog_fields_are_none_or_empty() {
+    let json = r#"{ "commands": [ { "capability": "a.b", "params": [ { "path": "x", "type": "text" } ] } ] }"#;
+    let p = &read_commands(json, set).unwrap()[0].params[0];
+    assert_eq!((p.min, p.max), (None, None));
+    assert_eq!(p.choices.len(), 0);
+    assert_eq!((p.group.as_deref(), p.help.as_deref()), (None, None));
+}
+
+#[test]
+fn a_broken_type_of_a_dialog_field_is_read_as_missing_without_panic() {
+    let json = r#"{ "commands": [ { "capability": "a.b", "params": [
+      { "path": "n", "min": "zero", "max": [1], "group": 7, "help": {"a": 1}, "choices": "yes" },
+      { "path": "c", "choices": [ 5, { "value": "ok" }, { "label": "l" }, { "value": "v", "label": "l" } ] } ] } ] }"#;
+    let p = &read_commands(json, set).unwrap()[0].params;
+    assert_eq!(
+        (
+            p[0].min,
+            p[0].max,
+            p[0].group.as_deref(),
+            p[0].help.as_deref()
+        ),
+        (None, None, None, None)
+    );
+    assert_eq!(p[0].choices.len(), 0);
+    assert_eq!(p[1].choices.len(), 1);
+    assert_eq!(p[1].choices[0].value, "v");
+}
+
+#[test]
+fn the_current_commands_json_of_person_and_planning_still_read_unchanged() {
+    for text in [
+        include_str!("data/person-commands.json"),
+        include_str!("data/planning-commands.json"),
+    ] {
+        let v: serde_json::Value = serde_json::from_str(text).unwrap();
+        let declared = v["commands"].as_array().unwrap().len();
+        let c = read_commands(text, set).unwrap();
+        assert_eq!(c.len(), declared);
+        assert!(!c.is_empty());
+        for (cmd, raw) in c.iter().zip(v["commands"].as_array().unwrap()) {
+            let raw_params = raw["params"].as_array().map_or(0, Vec::len);
+            assert_eq!(cmd.params.len(), raw_params, "{}", cmd.key);
+            for p in &cmd.params {
+                // nothing of the new fields appears in the old files
+                assert!(
+                    p.min.is_none() && p.max.is_none() && p.choices.is_empty(),
+                    "{}",
+                    cmd.key
+                );
+                assert!(p.group.is_none(), "{}", cmd.key);
+            }
+        }
+    }
 }

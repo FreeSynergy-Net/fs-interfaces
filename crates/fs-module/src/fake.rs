@@ -145,6 +145,7 @@ impl FakeSource {
             name: n.into(),
             required: r,
             kind: None,
+            ..Param::default()
         };
         vec![
             DeclaredCommand {

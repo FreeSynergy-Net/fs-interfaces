@@ -25,6 +25,6 @@ pub use fake::{FakeSource, IMAGE, Mode, Refusal};
 pub use fake_core::{FakeCore, FakeRules};
 pub use fake_fixture::FakeFixture;
 pub use fixture::{
-    BlobSample, CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, LaneCase, Ordered,
-    Param, ParamKind, Sample, ValueField, ValueKind, Verify,
+    BlobSample, Choice, CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, LaneCase,
+    Ordered, Param, ParamKind, Sample, ValueField, ValueKind, Verify,
 };

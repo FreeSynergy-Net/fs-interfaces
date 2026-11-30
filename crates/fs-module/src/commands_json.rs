@@ -1,10 +1,12 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`).
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `help`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `access`, `call`, ...) is ignored, a
-//! missing `label` or `type` is `None`, an unknown art is [`ParamKind::Other`]. An old `commands.json` stays valid.
+//! missing `label`, `type`, `min`, `max`, `group` or `help` is `None`, missing `choices` is empty, an unknown art is
+//! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
+//! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
-use crate::fixture::{CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::fixture::{Choice, CommandKind, DeclaredCommand, Param, ParamKind};
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.
@@ -76,5 +78,31 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
             .get("type")
             .and_then(Value::as_str)
             .map(ParamKind::from_word),
+        min: p.get("min").and_then(Value::as_f64),
+        max: p.get("max").and_then(Value::as_f64),
+        choices: read_choices(p),
+        group: text_of(p, "group"),
+        help: text_of(p, "help"),
     })
+}
+
+fn text_of(p: &Value, key: &str) -> Option<String> {
+    p.get(key).and_then(Value::as_str).map(str::to_owned)
+}
+
+/// `choices`: a list of `{ "value", "label" }`; no list = empty, an entry without both texts is skipped (never a panic, never an error).
+fn read_choices(p: &Value) -> Vec<Choice> {
+    p.get("choices")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .filter_map(|c| {
+                    Some(Choice {
+                        value: text_of(c, "value")?,
+                        label: text_of(c, "label")?,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
