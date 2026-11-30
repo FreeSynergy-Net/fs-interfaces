@@ -46,7 +46,7 @@ pub struct Choice {
 
 /// One parameter of a command; `required` must be given.
 ///
-/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `hint`, `default`, `repeats` and `order` are optional and only appended; build a literal with `..Default::default()`.
+/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `label`, `hint`, `default`, `repeats` and `order` are optional and only appended; build a literal with `..Default::default()`.
 #[derive(Clone, Debug, Default)]
 pub struct Param {
     /// The field name.
@@ -63,6 +63,8 @@ pub struct Param {
     pub choices: Vec<Choice>,
     /// The word id (MF2) of the group title in the dialog; parameters with the same value form one group, the order of `params` is the order in the dialog.
     pub group: Option<String>,
+    /// The word id (MF2) of the field's name in the dialog (`label`, the channel `label` of `fields-in-groups@1.0.0`, JSON Schema `title`, FHIR `item.text`); `None` = not declared, the host shows `name`.
+    pub label: Option<String>,
     /// The word id (MF2) of the text of the field (`hint`); `None` when not declared.
     pub hint: Option<String>,
     /// The preset answers (`default`, JSON Schema `default`, as in `fields-in-groups@1.0.0`); empty = none. A list because a repeating field (`repeats`) may start with several values; a single text or number in the file is read as one value. Several values with `repeats = false`: the host decides (open); the reader keeps all.
@@ -75,7 +77,7 @@ pub struct Param {
 
 /// A declared command by its contract key (`card.move`, not the host id).
 ///
-/// Pattern: Value Object – what a module says about one command (key, on what, fields, title, access, revert, alternatives). The fields after `params` are optional and only appended; build a literal with `..Default::default()`.
+/// Pattern: Value Object (+ Tolerant Reader in the reader; deviation: `question` holds a message with one variable, `$name`, which the host fills when it asks) – what a module says about one command (key, on what, fields, title, question, access, revert, alternatives). The fields after `params` are optional and only appended; build a literal with `..Default::default()`.
 #[derive(Clone, Debug, Default)]
 pub struct DeclaredCommand {
     /// The contract key.
@@ -90,6 +92,8 @@ pub struct DeclaredCommand {
     pub access: Option<Access>,
     /// The key of the command that takes this one back (`"revert"`, e.g. `task.restore`); `None` = it cannot be taken back, so the host asks before it fires; with a key the host fires and offers "undo".
     pub revert: Option<String>,
+    /// The word id (MF2) of the question the host asks before the command runs (`question`), only used when it asks (`access = delete` without `revert`, or `confirm` of the description). One variable: `$name` = the value that names the record (the host fills it); `None` = the host asks with its own words.
+    pub question: Option<String>,
     /// Alternatives among the parameters (`"one_of"`: `[["record","id"]]`): from each inner list at least one name must be given. Those names are then not counted as required one by one. Empty = none.
     pub one_of: Vec<Vec<String>>,
 }

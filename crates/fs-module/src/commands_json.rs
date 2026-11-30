@@ -1,8 +1,8 @@
 //! Reads the commands of a `catalog/commands.json` into [`DeclaredCommand`]s: the key, the optional title `label`, and the
-//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `hint`, `default`, `repeats`, `order`, and per command `access`, `revert` and `one_of`.
+//! parameters with their art (`"type"`) and the optional dialog fields `min`, `max`, `choices`, `group`, `label` (the field's name), `hint`, `default`, `repeats`, `order`, and per command `question` (the word of the confirm question), `access`, `revert` and `one_of`.
 //!
 //! Pattern: Tolerant Reader – only the fields named here are read; every other field (`help`, `call`, ...) is ignored, a
-//! missing `label`, `type`, `min`, `max`, `group`, `hint`, `order`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false`, an unknown art is
+//! missing `label`, `type`, `min`, `max`, `group`, parameter `label`, `hint`, `order`, `question`, `access` or `revert` is `None`, missing `choices`, `default` or `one_of` is empty, missing `repeats` is `false`, an unknown art is
 //! [`ParamKind::Other`]. A field of the wrong type (`min` as text, `choices` not a list) is read as missing, like `label` and `type`; a
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
@@ -66,6 +66,7 @@ pub fn read_commands(
                     .get("access")
                     .and_then(Value::as_str)
                     .map(Access::from_word),
+                question: text_of(c, "question"),
                 revert: text_of(c, "revert"),
                 one_of: read_one_of(c),
             })
@@ -88,6 +89,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         max: p.get("max").and_then(Value::as_f64),
         choices: read_choices(p),
         group: text_of(p, "group"),
+        label: text_of(p, "label"),
         hint: text_of(p, "hint"),
         default: read_default(p),
         repeats: p.get("repeats").and_then(Value::as_bool).unwrap_or(false),

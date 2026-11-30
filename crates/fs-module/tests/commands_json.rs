@@ -237,3 +237,44 @@ fn a_broken_type_of_access_revert_one_of_and_param_words_is_read_as_missing() {
     assert_eq!(p[1].order, Some(1.5));
     assert_eq!(p[1].default, vec!["1", "true"]);
 }
+
+#[test]
+fn param_label_and_command_question_are_read() {
+    let json = r#"{ "commands": [ { "capability": "task.delete", "access": "delete",
+      "question": "planning.q.task-delete", "label": "planning.cmd.task-delete",
+      "params": [ { "path": "title", "label": "planning.task.title", "hint": "planning.hint.title" } ] } ] }"#;
+    let c = read_commands(json, set).unwrap();
+    assert_eq!(c[0].question.as_deref(), Some("planning.q.task-delete"));
+    assert_eq!(c[0].label.as_deref(), Some("planning.cmd.task-delete"));
+    assert_eq!(c[0].params[0].label.as_deref(), Some("planning.task.title"));
+    assert_eq!(c[0].params[0].hint.as_deref(), Some("planning.hint.title"));
+}
+
+#[test]
+fn a_question_on_a_param_does_not_count_and_a_label_on_a_command_is_its_title() {
+    let json = r#"{ "commands": [ { "capability": "a.b",
+      "params": [ { "path": "p", "question": "x.q" } ] } ] }"#;
+    let c = read_commands(json, set).unwrap();
+    assert_eq!(c[0].question, None);
+    assert_eq!(c[0].params[0].label, None);
+}
+
+#[test]
+fn missing_label_and_question_are_none() {
+    let json = r#"{ "commands": [ { "capability": "a.b", "params": [ { "path": "p" } ] } ] }"#;
+    let c = read_commands(json, set).unwrap();
+    assert_eq!(c[0].question, None);
+    assert_eq!(c[0].params[0].label, None);
+}
+
+#[test]
+fn a_wrong_type_of_label_and_question_is_read_as_missing_without_panic() {
+    let json = r#"{ "commands": [
+      { "capability": "a.b", "question": 7, "params": [ { "path": "p", "label": 3 } ] },
+      { "capability": "c.d", "question": ["x"], "params": [ { "path": "p", "label": ["y"] } ] } ] }"#;
+    let c = read_commands(json, set).unwrap();
+    for cmd in &c {
+        assert_eq!(cmd.question, None);
+        assert_eq!(cmd.params[0].label, None);
+    }
+}
