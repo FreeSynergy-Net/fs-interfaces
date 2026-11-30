@@ -10,6 +10,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+# Reads `commands.json` (tolerantly: unknown fields are ignored); the same crate as fs-mcp.
+serde_json = "1"
 # The rule "watch sees the change within 1 s" waits with a timer (the host and the tests run on tokio anyway).
 tokio = { version = "1", features = ["time"] }
 capnp = "0.27"

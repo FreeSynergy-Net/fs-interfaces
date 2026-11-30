@@ -144,25 +144,30 @@ impl FakeSource {
         let p = |n: &str, r: bool| Param {
             name: n.into(),
             required: r,
+            kind: None,
         };
         vec![
             DeclaredCommand {
                 key: "card.move".into(),
+                label: None,
                 kind: CommandKind::Record,
                 params: vec![p("column", true), p("after", false), p("before", false)],
             },
             DeclaredCommand {
                 key: SET_LOCKED.into(),
+                label: None,
                 kind: CommandKind::Set,
                 params: vec![],
             },
             DeclaredCommand {
                 key: "card.delete".into(),
+                label: None,
                 kind: CommandKind::Record,
                 params: vec![],
             },
             DeclaredCommand {
                 key: "card.create".into(),
+                label: None,
                 kind: CommandKind::Set,
                 params: vec![p("title", true), p("column", true), p("lane", false)],
             },

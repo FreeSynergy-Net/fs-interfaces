@@ -5,6 +5,7 @@
 //! source with example data) and [`conformance`] (the 22 rules, run against any fixture; level 2 adds the rules L2-2 to L2-11). It does not depend on `fs-rpc`: an RPC
 //! exception is checked by its text (`form-source-<kind>`); the full decoding of the problem is tested by the host.
 
+mod commands_json;
 pub mod conformance;
 mod fake;
 mod fake_core;
@@ -19,10 +20,11 @@ mod fake_server;
 mod fake_values;
 mod fixture;
 
+pub use commands_json::{CommandsJsonError, read_commands};
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
 pub use fake_core::{FakeCore, FakeRules};
 pub use fake_fixture::FakeFixture;
 pub use fixture::{
     BlobSample, CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, LaneCase, Ordered,
-    Param, Sample, ValueField, ValueKind, Verify,
+    Param, ParamKind, Sample, ValueField, ValueKind, Verify,
 };

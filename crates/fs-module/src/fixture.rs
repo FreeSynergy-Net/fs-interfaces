@@ -128,20 +128,63 @@ pub enum CommandKind {
     Set,
 }
 
+/// The art of a parameter, as `commands.json` writes it (`"type"`): the basic arts of `forms.txt` (`text number flag time reference`).
+///
+/// Pattern: Value Object – a closed word list with one open case, so a new art in a module never breaks an old reader.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ParamKind {
+    /// `text`.
+    Text,
+    /// `number`.
+    Number,
+    /// `flag` (yes / no).
+    Flag,
+    /// `time`.
+    Time,
+    /// `reference` (to another record, a picture or a file).
+    Reference,
+    /// Any other word; kept as written, never refused.
+    Other(String),
+}
+
+impl ParamKind {
+    /// Reads the word of `"type"`; an unknown word becomes [`ParamKind::Other`].
+    #[must_use]
+    pub fn from_word(word: &str) -> Self {
+        match word {
+            "text" => Self::Text,
+            "number" => Self::Number,
+            "flag" => Self::Flag,
+            "time" => Self::Time,
+            "reference" => Self::Reference,
+            other => Self::Other(other.to_owned()),
+        }
+    }
+}
+
 /// One parameter of a command; `required` must be given.
+///
+/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say).
 #[derive(Clone, Debug)]
 pub struct Param {
     /// The field name.
     pub name: String,
     /// Must be given.
     pub required: bool,
+    /// The art of the field (`"type"` in `commands.json`); `None` when not declared.
+    pub kind: Option<ParamKind>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).
+///
+/// Pattern: Value Object – what a module says about one command (key, on what, fields, title).
 #[derive(Clone, Debug)]
 pub struct DeclaredCommand {
     /// The contract key.
     pub key: String,
+    /// The word id (MF2, e.g. `person.cmd.profile-create`) of the title for menu and dialog (`"label"` in `commands.json`); `None` when not declared.
+    pub label: Option<String>,
     /// Record or set.
     pub kind: CommandKind,
     /// Its parameters.
