@@ -7,7 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [dependencies]
 # Reads `commands.json` (tolerantly: unknown fields are ignored); the same crate as fs-mcp.
@@ -16,14 +16,14 @@ serde_json = "1"
 tokio = { version = "1", features = ["time"] }
 capnp = "0.27"
 # Same crate as the rest of this workspace; NO fs-rpc here (it depends on fs-interfaces itself: two sources in the lock).
-fs-interfaces = { path = "../fs-interfaces", version = "0.3.0" }
+fs-interfaces = { path = "../fs-interfaces", version = "0.4.0", registry = "freesynergy" }
 capnp-rpc = "0.27"
 # Art `time` is read as the shared type `DateTime` (strict RFC 3339); the same pin as fs-interfaces, ONE fs-types in the lock.
 # Zone names (rule 22, `time-zone`): the same fs-jscalendar pin as fs-events; no zone parser of our own.
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", version = "0.0.7", rev = "99432936d6b1f546311cdb9438df3d9814f5e680" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
 # `owner::fake::person` builds the person of a test context.
-fs-interfaces = { path = "../fs-interfaces", version = "0.3.0", features = ["fake"] }
+fs-interfaces = { path = "../fs-interfaces", version = "0.4.0", registry = "freesynergy", features = ["fake"] }

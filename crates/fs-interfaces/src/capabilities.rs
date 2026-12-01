@@ -1,12 +1,12 @@
 //! The names of capabilities (ADR 0068): one list, here. A package in the catalog says what it provides, requires and
 //! recommends by these names (`store.capnp`, `CapabilityRef`); the store checks a name against this list, and the catalog
-//! generator reads the same file (`schema/capabilities.txt`), so there is no second copy. Pattern: Registry (a fixed table).
+//! generator reads the same file (`data/capabilities.txt`), so there is no second copy. Pattern: Registry (a fixed table).
 //!
 //! A name that is not in the list is not an error for a reader (a newer catalog may know more): [`is_known`] tells, and the
 //! store shows the name as it is. Names are only appended, never renamed or removed.
 
-/// The list as written in `schema/capabilities.txt`, for programs and scripts that read the file themselves.
-pub const SOURCE: &str = include_str!("../../../schema/capabilities.txt");
+/// The list as written in `data/capabilities.txt`, for programs and scripts that read the file themselves.
+pub const SOURCE: &str = include_str!("../data/capabilities.txt");
 
 /// How far a capability is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,5 +1,5 @@
 //! The form catalog (draft, PLAN-quelle-und-abgleich section 3): the forms a module can fill and a frontend can draw, one file
-//! (`schema/forms.txt`), read here and by nobody else. A form is a named, versioned list of channels (`items`, `label`, `start` ...);
+//! (`data/forms.txt`), read here and by nobody else. A form is a named, versioned list of channels (`items`, `label`, `start` ...);
 //! a module says which of its fields fill which channel, a component says which forms it draws. This file is the shared vocabulary of
 //! the contract `FormSource` (`formsource.capnp`), which carries the records, not the form names.
 //!

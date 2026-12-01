@@ -6,17 +6,18 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
+publish = ["freesynergy"]
 
 [dependencies]
 capnp = "0.27"
 # Versions of forms: SemVer, read directly with the crate (ENTSCHEID-schnitt V-2, no adapter).
 semver = "1.0.28"
 # The basic types (ADR 0093): the generated code points at `::fs_types::types_capnp`. No re-export from here.
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 
 [dev-dependencies]
 # Our own pure-Rust schema compiler (ADR 0040), by the Git rev f600c8ee of fs-capnpc main (0.2.3, enum fallback landed; stays on the rev until a tag v0.2.x exists, then switch to the tag).
-capnp-compiler = { git = "https://github.com/FreeSynergy/fs-capnpc", rev = "f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f", default-features = false }
+capnp-compiler = { version = "0.2", default-features = false }
 capnpc = "0.27"
 # ... and the official compiler (as WASM) is the oracle in tests/generated_matches_official.rs.
 capnpc-embedded = "0.2"

@@ -16,8 +16,8 @@ fs-person-directory = { path = "../fs-person-directory" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 chrono-tz = "0.10"
 # The shared types of the contract: fs-jscalendar main 99432936d6b1f546311cdb9438df3d9814f5e680 and fs-types ddd9e136 are the same pins as the rest of this workspace, so the lock holds ONE fs-types.
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", version = "0.0.7", rev = "99432936d6b1f546311cdb9438df3d9814f5e680" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", version = "0.0.8", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["time"] }
 
 [dev-dependencies]

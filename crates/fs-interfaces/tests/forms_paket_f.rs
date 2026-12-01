@@ -21,7 +21,7 @@ fn w(name: &str, required: bool) -> (String, bool) {
 /// The real file parses (no stub), and the catalog is the parsed list, not the silent empty fallback.
 #[test]
 fn the_built_in_file_parses_and_the_catalog_is_not_empty() {
-    let parsed = forms::parse(forms::SOURCE).expect("schema/forms.txt parses");
+    let parsed = forms::parse(forms::SOURCE).expect("data/forms.txt parses");
     assert!(parsed.len() > 10);
     assert_eq!(forms::catalog().len(), parsed.len());
     assert!(forms::find_key("bars-in-time@1.1.0").is_some());

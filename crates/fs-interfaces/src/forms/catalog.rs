@@ -4,8 +4,8 @@ use std::sync::OnceLock;
 
 use super::{Form, Version, parse, parse_version};
 
-/// The file as written in `schema/forms.txt`.
-pub const SOURCE: &str = include_str!("../../../../schema/forms.txt");
+/// The file as written in `data/forms.txt`.
+pub const SOURCE: &str = include_str!("../../data/forms.txt");
 
 /// The level of the `FormSource` handshake (`hello`): a plain number, never a name with a version suffix. Levels are CUMULATIVE: level n can do everything of level n-1.
 /// A higher level only APPENDS (methods, fields). Something that breaks is not a new level: it raises `FORM_SOURCE_MIN_LEVEL` or is a new

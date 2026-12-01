@@ -1,6 +1,6 @@
 //! The two shared forms `bars-in-time@1.0.0` (calendar, task Gantt, workflow Gantt) and `tiles@1.0.0` (screenshots, file grid): the channels, their art, the
 //! required ones and the count are pinned, so a missing channel such as `label` or a wrong version notation turns the test red. The standards of the
-//! channels (RFC 3339 for times, RFC 9253 for `depends`) stand in the comment lines of `schema/forms.txt` and are pinned as text, so they cannot silently go.
+//! channels (RFC 3339 for times, RFC 9253 for `depends`) stand in the comment lines of `data/forms.txt` and are pinned as text, so they cannot silently go.
 
 use fs_interfaces::forms::{self, Art, Count, parse};
 
