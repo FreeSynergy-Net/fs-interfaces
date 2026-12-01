@@ -5,6 +5,7 @@ use fs_interfaces::forms::Art;
 
 /// On what a command works.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CommandKind {
     /// On one record (listed in `RecordView.may`).
     #[default]

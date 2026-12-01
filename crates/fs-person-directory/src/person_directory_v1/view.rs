@@ -7,6 +7,7 @@ use super::{ContactAddress, FileRef, PersonArt, PersonRef, Reference, Revision, 
 
 /// Stand eines Eintrags (ADR 0058: vorgeschlagen, dann bestätigt; abgelehnte Paare kommen nicht wieder).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EntryState {
     /// Von einem Menschen angelegt oder bestätigt.
     Confirmed,
@@ -43,6 +44,7 @@ pub struct PersonView {
 // `Found` ist der Regelfall, die anderen Varianten sind klein: Boxen würde jede Übereinstimmung für alle Anbieter
 // ändern.
 #[allow(clippy::large_enum_variant)]
+#[non_exhaustive]
 pub enum Resolved {
     Found(PersonView),
     /// Gelöscht: Löschmarke (AS2 `Tombstone`, ADR 0085 §4); Anzeige "gelöschte Person".

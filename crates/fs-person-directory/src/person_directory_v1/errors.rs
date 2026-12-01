@@ -9,6 +9,7 @@ use std::fmt;
 
 /// Warum der Anbieter gerade nicht antwortet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Unreachable {
     /// Dienst läuft nicht (Socket fehlt, Programm nicht installiert).
     NotRunning,
@@ -35,6 +36,7 @@ pub enum NoExcerptReason {
 
 /// Fehler des Verzeichnisses.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Error {
     /// Der Anbieter kann es ausdrücklich nicht (ADR 0045), mit Fähigkeitskennung.
     Unsupported { capability: String, reason: String },

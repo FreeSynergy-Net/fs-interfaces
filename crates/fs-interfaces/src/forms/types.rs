@@ -2,6 +2,7 @@
 
 /// How far a form is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Status {
     /// The form exists.
     Stable,
@@ -11,6 +12,7 @@ pub enum Status {
 
 /// The kind of value a channel takes; decides which fs-types basic types may fill it ([`Art::allowed_basics`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Art {
     /// The set of records itself (a record type, no field).
     Records,

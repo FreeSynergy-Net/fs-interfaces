@@ -122,6 +122,7 @@ pub struct DeclaredForm {
 
 /// What a read must show after a sample ran.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum Verify {
     /// Nothing to read back.
     None,

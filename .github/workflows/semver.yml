@@ -1,0 +1,40 @@
+# Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
+# (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
+# (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for all three packages:
+# the first entry is 0.4.0). Runs on every tag, on every unreviewed/* push and by hand.
+name: semver
+on:
+  push:
+    tags: ["v*"]
+    branches: ["unreviewed/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semver:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@b7e562d7ab15cfb6dd6f4ec3bf7b1c64eaea833f
+        with:
+          cache-key: semver
+      - name: semver fs-person-directory
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@b7e562d7ab15cfb6dd6f4ec3bf7b1c64eaea833f
+        with:
+          package: fs-person-directory
+          version: "0.4.0"
+      - name: semver fs-interfaces
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@b7e562d7ab15cfb6dd6f4ec3bf7b1c64eaea833f
+        with:
+          package: fs-interfaces
+          version: "0.4.0"
+      - name: semver fs-module
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@b7e562d7ab15cfb6dd6f4ec3bf7b1c64eaea833f
+        with:
+          package: fs-module
+          version: "0.4.0"

@@ -10,6 +10,7 @@ pub const SOURCE: &str = include_str!("../data/capabilities.txt");
 
 /// How far a capability is built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Status {
     /// The interface exists.
     Stable,

@@ -5,7 +5,14 @@
 use super::Unsupported;
 
 /// One line of a provider's report: can it do this capability, and if not, why not.
+///
+/// `#[non_exhaustive]`: build it with `Capabilities::supported` / `unsupported`.
+///
+/// ```compile_fail,E0639
+/// let _ = fs_interfaces::Support { capability: String::new(), supported: true, reason: String::new() };
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Support {
     /// Capability id, e.g. `message.send`.
     pub capability: String,

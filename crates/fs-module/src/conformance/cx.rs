@@ -9,7 +9,14 @@ use fs_interfaces::formsource_capnp::form_source;
 use crate::FormSourceFixture;
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
+///
+/// `#[non_exhaustive]`: only the run builds it.
+///
+/// ```compile_fail,E0639
+/// let _ = fs_module::conformance::Report { failures: vec![], skipped: vec![], checked: 0 };
+/// ```
 #[derive(Debug, Default)]
+#[non_exhaustive]
 pub struct Report {
     /// Rules that failed.
     pub failures: Vec<String>,
