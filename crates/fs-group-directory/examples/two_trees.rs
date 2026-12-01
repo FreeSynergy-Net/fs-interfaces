@@ -6,7 +6,8 @@
 //!
 //! Run: `cargo run -p fs-group-directory --example two_trees`.
 
-use fs_group_directory::groups::{GroupGovernance, Groups};
+use fs_group_directory::groups::GroupGovernance;
+use fs_group_directory::groups::GroupMemberships;
 use fs_group_directory::{EXAMPLE_LOCAL_MEMBERS, example};
 
 #[tokio::main(flavor = "current_thread")]

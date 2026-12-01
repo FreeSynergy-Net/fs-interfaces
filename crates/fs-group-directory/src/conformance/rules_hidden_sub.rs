@@ -20,20 +20,20 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, h: &Hid, name: &str, before: Option<P
     let checks: [(&str, bool); 9] = [
         (
             "set_role",
-            missing(&cx.g.set_role(m, stale, None).await, |x| {
+            missing(&cx.mem().set_role(m, stale, None).await, |x| {
                 matches!(x, Missing::Membership(_))
             }),
         ),
         (
             "remove_member",
-            missing(&cx.g.remove_member(m, stale).await, |x| {
+            missing(&cx.mem().remove_member(m, stale).await, |x| {
                 matches!(x, Missing::Membership(_))
             }),
         ),
         (
             "answer_nesting_request",
             missing(
-                &cx.g
+                &cx.nest()
                     .answer_nesting_request(r, stale, RequestAnswer::Approve)
                     .await,
                 |x| matches!(x, Missing::NestingRequest(_)),
@@ -41,14 +41,14 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, h: &Hid, name: &str, before: Option<P
         ),
         (
             "withdraw_nesting_request",
-            missing(&cx.g.withdraw_nesting_request(r, stale).await, |x| {
+            missing(&cx.nest().withdraw_nesting_request(r, stale).await, |x| {
                 matches!(x, Missing::NestingRequest(_))
             }),
         ),
         (
             "change_nesting_mode",
             missing(
-                &cx.g
+                &cx.nest()
                     .change_nesting_mode(e, stale, NestingMode::Single)
                     .await,
                 |x| matches!(x, Missing::Nesting(_)),
@@ -56,14 +56,14 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, h: &Hid, name: &str, before: Option<P
         ),
         (
             "remove_nesting",
-            missing(&cx.g.remove_nesting(e, stale).await, |x| {
+            missing(&cx.nest().remove_nesting(e, stale).await, |x| {
                 matches!(x, Missing::Nesting(_))
             }),
         ),
         (
             "answer_invitation",
             missing(
-                &cx.g
+                &cx.inv()
                     .answer_invitation(i, stale, InvitationAnswer::Accept)
                     .await,
                 |x| matches!(x, Missing::Invitation(_)),
@@ -71,13 +71,13 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, h: &Hid, name: &str, before: Option<P
         ),
         (
             "revoke_invitation",
-            missing(&cx.g.revoke_invitation(i, stale).await, |x| {
+            missing(&cx.inv().revoke_invitation(i, stale).await, |x| {
                 matches!(x, Missing::Invitation(_))
             }),
         ),
         (
             "revoke_grant",
-            missing(&cx.g.revoke_grant(g, stale).await, |x| {
+            missing(&cx.rig().revoke_grant(g, stale).await, |x| {
                 matches!(x, Missing::Grant(_))
             }),
         ),
@@ -94,11 +94,12 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, h: &Hid, name: &str, before: Option<P
     mirror(cx, h, name).await;
     // The change stream: what names the hidden group is left out, the rest stays.
     let Some(from) = before else { return };
-    let page =
-        cx.g.changes(Some(&from), 500)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let page = cx
+        .log()
+        .changes(Some(&from), 500)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     let names_hidden = |k: &ChangeKind| match k {
         ChangeKind::Group(x) | ChangeKind::Deleted(x) | ChangeKind::Restored(x) => *x == h.group,
         ChangeKind::Membership { group }

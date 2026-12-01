@@ -20,14 +20,14 @@ pub(super) async fn v1_role_paths(
     let owner = role_owner();
     cx.ensure(
         matches!(
-            err(&cx.g.add_member(g, other, Some(&owner)).await),
+            err(&cx.mem().add_member(g, other, Some(&owner)).await),
             Some(Error::Forbidden { .. })
         ),
         "add_member: the owner role cannot be given over a member path",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.invite(g, other, Some(&owner), None).await),
+            err(&cx.inv().invite(g, other, Some(&owner), None).await),
             Some(Error::Forbidden { .. })
         ),
         "invite: the owner role cannot be offered over a member path",
@@ -35,7 +35,7 @@ pub(super) async fn v1_role_paths(
     if let Some(m) = cand {
         cx.ensure(
             matches!(
-                err(&cx.g.set_role(m.id, m.revision, Some(&owner)).await),
+                err(&cx.mem().set_role(m.id, m.revision, Some(&owner)).await),
                 Some(Error::Forbidden { .. })
             ),
             "set_role: a manager cannot make a member an owner (member path)",
@@ -51,21 +51,21 @@ pub(super) async fn adder_cannot_make_managers(
     other: &PersonRef,
 ) {
     cx.ensure(
-        cx.g.grant(g, adder, Right::AddMembers).await.is_ok(),
+        cx.rig().grant(g, adder, Right::AddMembers).await.is_ok(),
         "setup: a holder of AddMembers",
     );
     if cx.act(adder).await {
         let manager = role_manager();
         cx.ensure(
             matches!(
-                err(&cx.g.add_member(g, other, Some(&manager)).await),
+                err(&cx.mem().add_member(g, other, Some(&manager)).await),
                 Some(Error::Forbidden { .. })
             ),
             "add_member: AddMembers does not give the manager role",
         );
         cx.ensure(
             matches!(
-                err(&cx.g.invite(g, other, Some(&manager), None).await),
+                err(&cx.inv().invite(g, other, Some(&manager), None).await),
                 Some(Error::Forbidden { .. })
             ),
             "invite: AddMembers does not offer the manager role",

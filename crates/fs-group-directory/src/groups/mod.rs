@@ -1,18 +1,21 @@
 //! Thema `groups`: EIN Vertrag (nach Nutzer-Entscheid 23.11.2026 keine Versionen nebeneinander; es gibt noch keine
 //! Nutzer, nichts ist zu schonen). Eigentümer: fs-groups (ADR 0050, 0055: Quelle der Wahrheit für Gruppen). Traits
-//! `Groups`, `GroupGovernance` (Eigentümer, Stufen, Eingriff, Zusätze), `Mirroring`, `GroupMembers`; ein Anbieter
+//! `GroupRecords`, `GroupMemberships`, `GroupNestings`, `GroupInvitations`, `GroupRights`, `GroupLog` (zusammen `Groups`), `GroupGovernance` (Eigentümer, Stufen, Eingriff, Zusätze), `Mirroring`, `GroupMembers`; ein Anbieter
 //! trägt alle (gleiche Verbindung). Die Vertragsnummer für den Handshake ist 1.
 //!
 //! Der Vertrag gilt als Ganzes und ist NICHT gesperrt (Sperre aufgehoben, Nutzerwort 23.11.2026). Dateien (jede
 //! <= 300 Zeilen, ADR 0043): `mod.rs` (dieser Kopf), `shared.rs` (`pub use` der Basistypen aus `fs-types`), `group.rs`,
 //! `nesting.rs` (Kante, Modus, Zustimmung, Regel der wirksamen Mitglieder), `members.rs`, `rights.rs`, `errors.rs`,
-//! `api.rs` (Trait `Groups`), `api_governance.rs` (Trait `GroupGovernance`), `level.rs` (Stufen, Rollen-IRIs, Bereich),
+//! `api.rs` (Fassade `Groups`) und `api_records.rs`, `api_nesting.rs`, `api_members.rs`, `api_invites.rs`, `api_rights.rs`, `api_log.rs` (die sechs schmalen Traits), `api_governance.rs` (Trait `GroupGovernance`), `level.rs` (Stufen, Rollen-IRIs, Bereich),
 //! `admin.rs` (Bereich, Eingriff), `operator.rs` (Betreiber, Bereich `Server`, nur lokal vergebbar), `addon.rs` (Zusätze), `mirror.rs` (Trait `Mirroring`, verbrauchter Trait
 //! `GroupDirectory`), `provided.rs` (Trait `GroupMembers` für Kalender und Tasks), `consumed.rs` (die Ports
 //! `PersonDirectory`, `PersonFacts`, `RoleBook`, die der Gruppen-Vertrag selbst führt).
 //!
 //! Pattern: Repository + Port (Trait), Composition (Zusätze hängen an der Gruppe, kein Typ darüber),
 //! Specification (Stufen und Schutz der letzten Eigentümerin sind in jedem Anbieter gleich, Konformitätstests).
+//! Teilung (Interface Segregation, G0b): `Groups` ist nur noch die Fassade über sechs schmale Traits; ein Anbieter
+//! trägt, was er kann (Stufe 1: `GroupRecords` + `GroupMemberships`), und jeder Trait hat seinen eigenen Einstieg in
+//! die Konformitätsregeln (`run_group_records` ...).
 //! Jede Methode ist Pflicht, kein Standard `not_possible`, keine Fähigkeitsabfrage zur Laufzeit, kein `Unsupported`:
 //! was die fragende Person nicht darf, ist `Error::Forbidden` (außer: KI und Admin-/sensible Gruppe, dann
 //! `NotFound`, `nesting.rs`), und das Frontend fragt vorher `my_rights` und bietet die Handlung dann nicht an.
@@ -73,6 +76,12 @@ mod addon;
 mod admin;
 mod api;
 mod api_governance;
+mod api_invites;
+mod api_log;
+mod api_members;
+mod api_nesting;
+mod api_records;
+mod api_rights;
 mod consumed;
 mod errors;
 mod group;
@@ -89,6 +98,12 @@ pub use addon::*;
 pub use admin::*;
 pub use api::*;
 pub use api_governance::*;
+pub use api_invites::*;
+pub use api_log::*;
+pub use api_members::*;
+pub use api_nesting::*;
+pub use api_records::*;
+pub use api_rights::*;
 pub use consumed::*;
 pub use errors::*;
 pub use group::*;

@@ -120,8 +120,8 @@ async fn attach(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "addons: the detached one is gone",
     );
     let rev = cx.rev(g.id).await;
-    cx.ensure(cx.g.delete(g.id, rev).await.is_ok(), "setup: delete");
-    cx.ensure(cx.g.restore(g.id).await.is_ok(), "setup: restore");
+    cx.ensure(cx.rec().delete(g.id, rev).await.is_ok(), "setup: delete");
+    cx.ensure(cx.rec().restore(g.id).await.is_ok(), "setup: restore");
     cx.ensure(
         v.addons(g.id).await.is_ok_and(|l| l.len() == 2),
         "addons: they come back with the restored group",
@@ -141,7 +141,7 @@ async fn rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     };
     cx.member(g.id, &plain).await;
     cx.ensure(
-        cx.g.grant(g.id, &mgr, Right::Manage).await.is_ok(),
+        cx.rig().grant(g.id, &mgr, Right::Manage).await.is_ok(),
         "setup: manager",
     );
     cx.ensure(

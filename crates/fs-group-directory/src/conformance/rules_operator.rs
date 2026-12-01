@@ -40,15 +40,15 @@ async fn contract_rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         return;
     };
     cx.ensure(
-        forbidden(&cx.g.add_member(own.id, &q, Some(&role)).await),
+        forbidden(&cx.mem().add_member(own.id, &q, Some(&role)).await),
         "add_member: the role operator is never given over the contract",
     );
     cx.ensure(
-        forbidden(&cx.g.set_role(m.id, m.revision, Some(&role)).await),
+        forbidden(&cx.mem().set_role(m.id, m.revision, Some(&role)).await),
         "set_role: the role operator is never given over the contract",
     );
     cx.ensure(
-        forbidden(&cx.g.invite(own.id, &q, Some(&role), None).await),
+        forbidden(&cx.inv().invite(own.id, &q, Some(&role), None).await),
         "invite: the role operator is never offered over the contract",
     );
     cx.ensure(
@@ -99,38 +99,38 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     let role = role_operator();
     // the group Betreiber itself
     cx.ensure(
-        forbidden(&cx.g.add_member(og, &q, Some(&role)).await)
-            && forbidden(&cx.g.add_member(og, &q, None).await),
+        forbidden(&cx.mem().add_member(og, &q, Some(&role)).await)
+            && forbidden(&cx.mem().add_member(og, &q, None).await),
         "add_member: nobody is added to the group Betreiber over the contract",
     );
-    if let Ok(Some(og_group)) = cx.g.get(og).await {
+    if let Ok(Some(og_group)) = cx.rec().get(og).await {
         let holder = PersonRef {
             id: og_group.reference,
             art: PersonArt::Group,
             abzug: None,
         };
         cx.ensure(
-            forbidden(&cx.g.grant(own.id, &holder, Right::Manage).await)
-                && forbidden(&cx.g.grant(own.id, &holder, Right::Read).await),
+            forbidden(&cx.rig().grant(own.id, &holder, Right::Manage).await)
+                && forbidden(&cx.rig().grant(own.id, &holder, Right::Read).await),
             "grant: the group Betreiber holds no right anywhere (separate roles)",
         );
     }
     cx.ensure(
-        forbidden(&cx.g.invite(og, &q, None, None).await),
+        forbidden(&cx.inv().invite(og, &q, None, None).await),
         "invite: nobody is invited to the group Betreiber",
     );
     cx.ensure(
-        forbidden(&cx.g.grant(og, &q, Right::Manage).await)
-            && forbidden(&cx.g.grant(og, &q, Right::AddMembers).await),
+        forbidden(&cx.rig().grant(og, &q, Right::Manage).await)
+            && forbidden(&cx.rig().grant(og, &q, Right::AddMembers).await),
         "grant: no right on the group Betreiber is handed out",
     );
     cx.ensure(
         forbidden(
-            &cx.g
+            &cx.nest()
                 .request_nesting(own.id, og, crate::groups::NestingMode::BottomUp)
                 .await,
         ) && forbidden(
-            &cx.g
+            &cx.nest()
                 .request_nesting(og, own.id, crate::groups::NestingMode::TopDown)
                 .await,
         ),
@@ -138,21 +138,25 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     );
     let rev = cx.rev(og).await;
     cx.ensure(
-        err(&cx.g.delete(og, rev).await).is_some(),
+        err(&cx.rec().delete(og, rev).await).is_some(),
         "delete: the group Betreiber is not deleted over the contract",
     );
     cx.ensure(
         matches!(
-            cx.g.my_rights(og).await.map(|r| r.contains(&Right::Manage)),
+            cx.rig()
+                .my_rights(og)
+                .await
+                .map(|r| r.contains(&Right::Manage)),
             Ok(false)
         ),
         "my_rights: nobody holds Manage at the group Betreiber",
     );
     // the operator herself cannot leave or change her role over the contract
-    let rows =
-        cx.g.members(og, MemberFilter::Current, None, 100)
-            .await
-            .map(|p| p.items);
+    let rows = cx
+        .mem()
+        .members(og, MemberFilter::Current, None, 100)
+        .await
+        .map(|p| p.items);
     let hers = rows
         .as_ref()
         .ok()
@@ -163,12 +167,12 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     );
     if let Some(h) = hers {
         cx.ensure(
-            forbidden(&cx.g.set_role(h.id, h.revision, None).await),
+            forbidden(&cx.mem().set_role(h.id, h.revision, None).await),
             "set_role: the operator role is not taken away over the contract",
         );
         if cx.act(&p).await {
             cx.ensure(
-                forbidden(&cx.g.remove_member(h.id, h.revision).await),
+                forbidden(&cx.mem().remove_member(h.id, h.revision).await),
                 "remove_member: an operator does not leave over the contract either (only the local command)",
             );
         }
@@ -225,7 +229,7 @@ pub(crate) async fn by_project_holder(cx: &mut Cx<'_>, v: &dyn GroupGovernance, 
         "open_intervention: a Project holder does not intervene in the group Betreiber",
     );
     cx.ensure(
-        forbidden(&cx.g.add_member(og, x, Some(&role_operator())).await),
+        forbidden(&cx.mem().add_member(og, x, Some(&role_operator())).await),
         "add_member: a Project holder does not make herself an operator",
     );
     for scope in [Scope::Project, Scope::AllGroups] {

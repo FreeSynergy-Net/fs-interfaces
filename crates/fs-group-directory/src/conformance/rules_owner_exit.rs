@@ -44,7 +44,8 @@ async fn last_owner_stays(
         return;
     };
     cx.ensure(
-        cx.g.add_member(g.id, &mgr, Some(&role_manager()))
+        cx.mem()
+            .add_member(g.id, &mgr, Some(&role_manager()))
             .await
             .is_ok(),
         "setup: a manager next to the last owner",
@@ -56,14 +57,14 @@ async fn last_owner_stays(
     };
     cx.ensure(
         matches!(
-            err(&cx.g.remove_member(mine.id, mine.revision).await),
+            err(&cx.mem().remove_member(mine.id, mine.revision).await),
             Some(Error::LastManager)
         ),
         &format!("{label}: the last owner cannot leave while a manager exists (remove_member)"),
     );
     cx.ensure(
         matches!(
-            err(&cx.g.set_role(mine.id, mine.revision, None).await),
+            err(&cx.mem().set_role(mine.id, mine.revision, None).await),
             Some(Error::LastManager)
         ),
         &format!("{label}: the last owner cannot step down while a manager exists (set_role)"),
@@ -80,14 +81,18 @@ async fn last_owner_stays(
         return;
     };
     cx.ensure(
-        cx.g.set_role(mine.id, mine.revision, None).await.is_ok(),
+        cx.mem()
+            .set_role(mine.id, mine.revision, None)
+            .await
+            .is_ok(),
         &format!("{label}: with a second owner the first may step down (set_role)"),
     );
 }
 
 /// Whether `who` holds `Manage` at `g` now.
 async fn manages(cx: &Cx<'_>, g: ObjectId, who: &PersonRef) -> bool {
-    cx.g.may_do(g, who, Right::Manage)
+    cx.rig()
+        .may_do(g, who, Right::Manage)
         .await
         .is_ok_and(|d| d.allowed)
 }
@@ -106,7 +111,7 @@ async fn handed_over_and_left(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         return;
     };
     cx.ensure(
-        cx.g.grants(g.id).await.is_ok_and(|l| l.is_empty()),
+        cx.rig().grants(g.id).await.is_ok_and(|l| l.is_empty()),
         "create: the founder has no personal grant, only the owner role",
     );
     cx.ensure(
@@ -120,21 +125,23 @@ async fn handed_over_and_left(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "transfer_ownership: after handing over the former owner holds no Manage",
     );
     cx.ensure(
-        cx.g.my_rights(g.id)
+        cx.rig()
+            .my_rights(g.id)
             .await
             .is_ok_and(|r| !r.contains(&Right::Manage)),
         "transfer_ownership: after handing over her own rights hold no Manage",
     );
-    let rows =
-        cx.g.members(g.id, MemberFilter::Current, None, 100)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let rows = cx
+        .mem()
+        .members(g.id, MemberFilter::Current, None, 100)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     let Some(row) = rows.into_iter().find(|m| m.person == me) else {
         return;
     };
     cx.ensure(
-        cx.g.remove_member(row.id, row.revision).await.is_ok(),
+        cx.mem().remove_member(row.id, row.revision).await.is_ok(),
         "setup: the former owner leaves",
     );
     if cx.act(&next).await {
@@ -195,14 +202,14 @@ async fn last_manager_in_set_role(cx: &mut Cx<'_>) {
     let me = cx.me.clone();
     let manager = role_manager();
     let (Ok(b), Ok(h)) = (
-        cx.g.add_member(g.id, &boss, Some(&manager)).await,
-        cx.g.add_member(g.id, &helper, Some(&manager)).await,
+        cx.mem().add_member(g.id, &boss, Some(&manager)).await,
+        cx.mem().add_member(g.id, &helper, Some(&manager)).await,
     ) else {
         cx.ensure(false, "setup: two managers");
         return;
     };
     cx.ensure(
-        cx.g.set_role(h.id, h.revision, None).await.is_ok(),
+        cx.mem().set_role(h.id, h.revision, None).await.is_ok(),
         "set_role: a manager steps down while an owner remains",
     );
     // No effective owner is left (the founder is marked as an AI after the fact): `boss` is the only manager.
@@ -213,7 +220,7 @@ async fn last_manager_in_set_role(cx: &mut Cx<'_>) {
     if cx.act(&boss).await {
         cx.ensure(
             matches!(
-                err(&cx.g.set_role(b.id, b.revision, None).await),
+                err(&cx.mem().set_role(b.id, b.revision, None).await),
                 Some(Error::LastManager)
             ),
             "set_role: the last manager cannot step down (LastManager)",

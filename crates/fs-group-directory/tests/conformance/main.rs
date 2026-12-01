@@ -1,8 +1,11 @@
 //! The conformance rules against the fake (empty and on the sample), the sample's own checks, and mutants that
 //! break one rule each (the rules must notice).
 
+mod entries;
 mod fx;
+mod partial;
 mod wrap;
+mod wrap_mutant;
 
 use fs_group_directory::FakeGroups;
 use fs_group_directory::conformance::run_conformance;

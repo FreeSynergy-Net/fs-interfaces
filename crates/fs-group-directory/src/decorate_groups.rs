@@ -6,14 +6,15 @@ use crate::decorate::{Decorated, Gate, Op};
 use crate::groups::shared::{ObjectId, Page, PersonRef, Place, Reference, Revision, Utc};
 use crate::groups::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Grant, Group, GroupDraft,
-    GroupPatch, GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
+    GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupPatch, GroupQuery,
+    GroupRecords, GroupRights, GroupSummary, HistoryEntry, Invitation, InvitationAnswer,
     InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, ParentFilter, RequestAnswer, RequestSide, Result, Right, RoleRef,
 };
 use async_trait::async_trait;
 
 #[async_trait]
-impl<G: Gate> Groups for Decorated<G> {
+impl<G: Gate> GroupRecords for Decorated<G> {
     async fn list(
         &self,
         q: &GroupQuery,
@@ -51,6 +52,10 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::Restore, &[id])?;
         self.inner.restore(id).await
     }
+}
+
+#[async_trait]
+impl<G: Gate> GroupNestings for Decorated<G> {
     async fn request_nesting(
         &self,
         c: ObjectId,
@@ -111,6 +116,10 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::Descendants, &[id])?;
         self.inner.descendants(id).await
     }
+}
+
+#[async_trait]
+impl<G: Gate> GroupMemberships for Decorated<G> {
     async fn members(
         &self,
         g: ObjectId,
@@ -151,6 +160,10 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::GroupsOf, &[])?;
         self.inner.groups_of(p).await
     }
+}
+
+#[async_trait]
+impl<G: Gate> GroupInvitations for Decorated<G> {
     async fn invitations(&self, g: ObjectId) -> Result<Vec<Invitation>> {
         self.gate.pass(Op::Invitations, &[g])?;
         self.inner.invitations(g).await
@@ -182,6 +195,10 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::RevokeInvitation, &[])?;
         self.inner.revoke_invitation(i, e).await
     }
+}
+
+#[async_trait]
+impl<G: Gate> GroupRights for Decorated<G> {
     async fn grants(&self, g: ObjectId) -> Result<Vec<Grant>> {
         self.gate.pass(Op::Grants, &[g])?;
         self.inner.grants(g).await
@@ -202,6 +219,10 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::MyRights, &[g])?;
         self.inner.my_rights(g).await
     }
+}
+
+#[async_trait]
+impl<G: Gate> GroupLog for Decorated<G> {
     async fn changes(&self, s: Option<&Place>, n: usize) -> Result<Page<Change>> {
         self.gate.pass(Op::Changes, &[])?;
         self.inner.changes(s, n).await

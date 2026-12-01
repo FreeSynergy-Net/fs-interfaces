@@ -38,16 +38,18 @@ async fn zigzag(cx: &mut Cx<'_>) {
         }
     }
     let n = chain.len();
-    let r =
-        cx.g.request_nesting(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
-            .await;
+    let r = cx
+        .nest()
+        .request_nesting(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
+        .await;
     cx.ensure(
         matches!(err(&r), Some(Error::TooDeep { max }) if *max == MAX_NESTING_DEPTH),
         "depth: a zigzag chain (flat tree, 17 arcs in the member graph) is TooDeep",
     );
-    let r =
-        cx.g.nesting_effect(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
-            .await;
+    let r = cx
+        .nest()
+        .nesting_effect(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
+        .await;
     cx.ensure(
         matches!(err(&r), Some(Error::TooDeep { max }) if *max == MAX_NESTING_DEPTH),
         "depth: nesting_effect says TooDeep for the zigzag chain too",
@@ -67,9 +69,10 @@ async fn topdown_chain(cx: &mut Cx<'_>) {
         cx.link(w[1].id, w[0].id, NestingMode::TopDown).await;
     }
     let n = chain.len();
-    let r =
-        cx.g.request_nesting(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
-            .await;
+    let r = cx
+        .nest()
+        .request_nesting(chain[n - 1].id, chain[n - 2].id, NestingMode::TopDown)
+        .await;
     cx.ensure(
         matches!(err(&r), Some(Error::TooDeep { max }) if *max == MAX_NESTING_DEPTH),
         "depth: a TopDown chain of more than 16 edges is TooDeep",

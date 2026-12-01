@@ -34,7 +34,7 @@ async fn setup(cx: &mut Cx<'_>, admin: bool) -> Option<Hid> {
         let g = cx.group("hid admin").await?;
         let (_, role) = cx.fx.roles().await?;
         let boss = cx.person(Kind::Human).await?;
-        cx.g.add_member(g.id, &boss, Some(&role)).await.ok()?;
+        cx.mem().add_member(g.id, &boss, Some(&role)).await.ok()?;
         g
     } else {
         cx.sensitive_group("hid sens").await?
@@ -42,12 +42,13 @@ async fn setup(cx: &mut Cx<'_>, admin: bool) -> Option<Hid> {
     let member = cx.person(Kind::Human).await?;
     let human = cx.person(Kind::Human).await?;
     let agent = cx.person(Kind::Agent).await?;
-    let m = cx.g.add_member(group.id, &member, None).await.ok()?;
-    let inv = cx.g.invite(group.id, &human, None, None).await.ok()?;
-    let grant =
-        cx.g.grant(group.id, &member, Right::AddMembers)
-            .await
-            .ok()?;
+    let m = cx.mem().add_member(group.id, &member, None).await.ok()?;
+    let inv = cx.inv().invite(group.id, &human, None, None).await.ok()?;
+    let grant = cx
+        .rig()
+        .grant(group.id, &member, Right::AddMembers)
+        .await
+        .ok()?;
     let neighbour = cx.group("hid plain").await?;
     let low = cx.group("hid low").await?;
     let mode = if admin {
@@ -57,10 +58,14 @@ async fn setup(cx: &mut Cx<'_>, admin: bool) -> Option<Hid> {
     };
     let edge = cx.link(group.id, neighbour.id, mode).await?;
     cx.link(low.id, group.id, NestingMode::Single).await?;
-    cx.g.grant(neighbour.id, &group_ref(group.id), Right::Read)
+    cx.rig()
+        .grant(neighbour.id, &group_ref(group.id), Right::Read)
         .await
         .ok()?;
-    cx.g.grant(neighbour.id, &agent, Right::Read).await.ok()?;
+    cx.rig()
+        .grant(neighbour.id, &agent, Right::Read)
+        .await
+        .ok()?;
     let h2 = cx.person(Kind::Human).await?;
     if !cx.act(&h2).await {
         return None;
@@ -68,7 +73,8 @@ async fn setup(cx: &mut Cx<'_>, admin: bool) -> Option<Hid> {
     let other = cx.group("hid other").await;
     let out = match other {
         Some(o) => {
-            cx.g.request_nesting(o.id, group.id, NestingMode::Single)
+            cx.nest()
+                .request_nesting(o.id, group.id, NestingMode::Single)
                 .await
         }
         None => return None,
@@ -103,17 +109,19 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             continue;
         };
         // What the human sees, to compare with.
-        let seen =
-            cx.g.list(&query(), None, 500)
-                .await
-                .map(|p| p.items)
-                .unwrap_or_default();
+        let seen = cx
+            .rec()
+            .list(&query(), None, 500)
+            .await
+            .map(|p| p.items)
+            .unwrap_or_default();
         let human_children = seen
             .iter()
             .find(|s| s.id == h.neighbour)
             .map_or(0, |s| s.children);
-        let human_roots =
-            cx.g.list(
+        let human_roots = cx
+            .rec()
+            .list(
                 &GroupQuery {
                     parent: ParentFilter::Roots,
                     ..query()
@@ -128,10 +136,10 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             human_children == 1 && !human_roots.iter().any(|s| s.id == h.low),
             "setup: the human sees the neighbour's child and the low group has a parent",
         );
-        let before = cx.g.changes(None, 5).await.ok().and_then(|p| p.next);
-        cx.g.add_member(h.group, &h.human, None).await.ok();
+        let before = cx.log().changes(None, 5).await.ok().and_then(|p| p.next);
+        cx.mem().add_member(h.group, &h.human, None).await.ok();
         if let Some(x) = cx.person(Kind::Human).await {
-            cx.g.add_member(h.neighbour, &x, None).await.ok();
+            cx.mem().add_member(h.neighbour, &x, None).await.ok();
         }
         if !cx.act(&h.agent).await {
             continue;

@@ -68,7 +68,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     if cx.act(&y).await {
         cx.ensure(
             matches!(
-                cx.g.add_member(owner_g.id, &x, None).await,
+                cx.mem().add_member(owner_g.id, &x, None).await,
                 Err(Error::Forbidden { .. })
             ),
             "without an intervention the scope does not work (no silent way)",
@@ -103,7 +103,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
             "open_intervention: actor, admin group and one hour",
         );
         cx.ensure(
-            cx.g.add_member(owner_g.id, &x, None).await.is_ok(),
+            cx.mem().add_member(owner_g.id, &x, None).await.is_ok(),
             "inside an intervention she may act",
         );
         cx.ensure(
@@ -159,7 +159,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         );
         cx.ensure(
             matches!(
-                cx.g.add_member(owner_g.id, &z, None).await,
+                cx.mem().add_member(owner_g.id, &z, None).await,
                 Err(Error::Forbidden { .. })
             ),
             "after it is closed she cannot act",
@@ -178,7 +178,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         cx.fx.advance_clock(INTERVENTION_MS + 1000).await;
         cx.ensure(
             matches!(
-                cx.g.add_member(owner_g.id, &z, None).await,
+                cx.mem().add_member(owner_g.id, &z, None).await,
                 Err(Error::Forbidden { .. })
             ),
             "the intervention ends by itself after an hour",
@@ -187,7 +187,8 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     cx.act(&x).await;
     cx.ensure(
         matches!(
-            cx.g.my_rights(owner_g.id)
+            cx.rig()
+                .my_rights(owner_g.id)
                 .await
                 .map(|r| r.contains(&Right::Manage)),
             Ok(false)

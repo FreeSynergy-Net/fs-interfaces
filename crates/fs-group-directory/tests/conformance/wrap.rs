@@ -8,43 +8,15 @@ use fs_group_directory::groups::shared::{
 };
 use fs_group_directory::groups::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Error, Grant, Group, GroupDraft,
-    GroupPatch, GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
+    GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupPatch, GroupQuery,
+    GroupRecords, GroupRights, GroupSummary, HistoryEntry, Invitation, InvitationAnswer,
     InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef, role_operator,
 };
 use fs_group_directory::groups::{InForce, LocalOperator};
 use std::sync::Arc;
 
-/// The rule that is broken.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Mutant {
-    /// Nothing is broken: a plain forward.
-    None,
-    /// `members` of a hidden group answers `Forbidden` instead of `NotFound` (tells that the group exists).
-    MembersLeak,
-    /// `nesting_effect` answers `Forbidden` where it must answer `NotFound` (the review finding B1).
-    EffectLeak,
-    /// `request_nesting` calls a cycle `AlreadyThere`.
-    CycleAsAlready,
-    /// `update` does not look at the revision.
-    NoCompareAndSet,
-    /// `request_nesting` swaps `BottomUp` and `TopDown` (the direction of the edge is wrong).
-    SwapDirection,
-    /// `request_nesting` makes every `Single` edge a `BottomUp` one (a display edge that lets things flow).
-    SingleFlows,
-    /// `request_nesting` stores a `TopDown` edge as `BottomUp` (the mirror then does not reverse it).
-    TopDownNotReversed,
-    /// `create` also gives the founder a personal `Manage` grant (the old way): it outlives handing over and leaving.
-    CreatorKeepsManage,
-    /// `add_member` with the role operator makes an operator (a way to the operator over the contract).
-    OperatorViaAddMember,
-    /// `create` takes the reserved name of the group Betreiber (made under another name instead).
-    ReservedNameFree,
-    /// `grant` lets the group Betreiber hold a right (a dummy grant answers the refusal).
-    OperatorGroupHoldsGrant,
-    /// `update` drops the reserved kind from the patch instead of refusing it.
-    ReservedKindUpdateFree,
-}
+pub use crate::wrap_mutant::Mutant;
 
 /// The forwarding provider.
 pub struct Wrap(pub Arc<FakeGroups>, pub Mutant);
@@ -63,7 +35,7 @@ fn forbid<T>(r: Result<T>, g: ObjectId) -> Result<T> {
 }
 
 #[async_trait]
-impl Groups for Wrap {
+impl GroupRecords for Wrap {
     async fn list(
         &self,
         q: &GroupQuery,
@@ -113,6 +85,10 @@ impl Groups for Wrap {
     async fn restore(&self, id: ObjectId) -> Result<Group> {
         self.0.restore(id).await
     }
+}
+
+#[async_trait]
+impl GroupNestings for Wrap {
     async fn request_nesting(
         &self,
         c: ObjectId,
@@ -186,6 +162,10 @@ impl Groups for Wrap {
     async fn descendants(&self, id: ObjectId) -> Result<Vec<ObjectId>> {
         self.0.descendants(id).await
     }
+}
+
+#[async_trait]
+impl GroupMemberships for Wrap {
     async fn members(
         &self,
         group: ObjectId,
@@ -236,6 +216,10 @@ impl Groups for Wrap {
     async fn groups_of(&self, p: &PersonRef) -> Result<Vec<EffectiveGroup>> {
         self.0.groups_of(p).await
     }
+}
+
+#[async_trait]
+impl GroupInvitations for Wrap {
     async fn invitations(&self, g: ObjectId) -> Result<Vec<Invitation>> {
         self.0.invitations(g).await
     }
@@ -262,6 +246,10 @@ impl Groups for Wrap {
     async fn revoke_invitation(&self, i: ObjectId, e: Revision) -> Result<Invitation> {
         self.0.revoke_invitation(i, e).await
     }
+}
+
+#[async_trait]
+impl GroupRights for Wrap {
     async fn grants(&self, g: ObjectId) -> Result<Vec<Grant>> {
         self.0.grants(g).await
     }
@@ -284,6 +272,10 @@ impl Groups for Wrap {
     async fn my_rights(&self, g: ObjectId) -> Result<Vec<Right>> {
         self.0.my_rights(g).await
     }
+}
+
+#[async_trait]
+impl GroupLog for Wrap {
     async fn changes(&self, s: Option<&Place>, n: usize) -> Result<Page<Change>> {
         self.0.changes(s, n).await
     }

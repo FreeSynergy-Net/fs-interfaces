@@ -3,12 +3,13 @@
 
 use async_trait::async_trait;
 use fs_group_directory::FakeGroups;
+use fs_group_directory::groups::GroupMemberships;
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
 use fs_group_directory::groups::{
     Addon, AddonKind, Error, GroupGovernance, Intervention, Level, LocalOperator, OperatorList,
     Result, Scope, ScopeGrant,
 };
-use fs_group_directory::groups::{Groups, Membership, NestOutcome};
+use fs_group_directory::groups::{Membership, NestOutcome};
 use std::sync::Arc;
 
 /// The rule that is broken.
@@ -184,7 +185,7 @@ impl GroupGovernance for WrapGov {
         }
         if self.1 == GovMutant::AddonChangesMembers && r.is_ok() {
             let me = self.0.asker();
-            let _ = Groups::add_member(self.0.as_ref(), g, &me, None).await;
+            let _ = GroupMemberships::add_member(self.0.as_ref(), g, &me, None).await;
         }
         r
     }

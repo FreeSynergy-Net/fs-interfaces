@@ -16,7 +16,7 @@ pub(super) async fn owned(cx: &mut Cx<'_>, label: &str) -> Option<Group> {
 }
 
 pub(super) async fn owned_from(cx: &mut Cx<'_>, d: GroupDraft) -> Option<Group> {
-    let made = cx.g.create(d).await;
+    let made = cx.rec().create(d).await;
     cx.ensure(
         made.is_ok(),
         &format!("setup: create ({:?})", made.as_ref().err()),
@@ -60,7 +60,8 @@ async fn first_owner(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "my_level: the creator is Owner",
     );
     cx.ensure(
-        cx.g.my_rights(g.id)
+        cx.rig()
+            .my_rights(g.id)
             .await
             .is_ok_and(|r| r.contains(&Right::Manage)),
         "create: Own includes Manage (my_rights)",
@@ -83,7 +84,8 @@ async fn first_owner(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             "my_level: the appointed one is Owner",
         );
         cx.ensure(
-            cx.g.my_rights(g.id)
+            cx.rig()
+                .my_rights(g.id)
                 .await
                 .is_ok_and(|r| r.contains(&Right::Manage)),
             "appoint_owner: the new owner may manage",
@@ -111,7 +113,7 @@ async fn only_owners_decide(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     let cand_m = cx.member(g.id, &cand).await;
     let adder = cx.person(Kind::Human).await;
     cx.ensure(
-        cx.g.grant(g.id, &mgr, Right::Manage).await.is_ok(),
+        cx.rig().grant(g.id, &mgr, Right::Manage).await.is_ok(),
         "setup: a manager by right",
     );
     let me = cx.me.clone();
@@ -148,14 +150,14 @@ async fn only_owners_decide(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         );
         cx.ensure(
             matches!(
-                err(&cx.g.set_role(mine.id, mine.revision, None).await),
+                err(&cx.mem().set_role(mine.id, mine.revision, None).await),
                 Some(Error::Forbidden { .. })
             ),
             "set_role: a manager cannot take the owner role away (member path)",
         );
         cx.ensure(
             matches!(
-                err(&cx.g.remove_member(mine.id, mine.revision).await),
+                err(&cx.mem().remove_member(mine.id, mine.revision).await),
                 Some(Error::Forbidden { .. })
             ),
             "remove_member: a manager cannot remove an owner (member path)",
@@ -163,7 +165,7 @@ async fn only_owners_decide(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         let rev = cx.rev(g.id).await;
         cx.ensure(
             matches!(
-                err(&cx.g.delete(g.id, rev).await),
+                err(&cx.rec().delete(g.id, rev).await),
                 Some(Error::Forbidden { .. })
             ),
             "delete: a manager cannot delete a group that has an owner",
@@ -186,16 +188,17 @@ async fn only_owners_decide(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             "appoint_owner: a stranger cannot make herself an owner",
         );
         cx.ensure(
-            cx.g.update(
-                g.id,
-                g.revision,
-                crate::groups::GroupPatch {
-                    name: Some("Zzconf hijack".into()),
-                    ..Default::default()
-                },
-            )
-            .await
-            .is_err(),
+            cx.rec()
+                .update(
+                    g.id,
+                    g.revision,
+                    crate::groups::GroupPatch {
+                        name: Some("Zzconf hijack".into()),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .is_err(),
             "update: a foreign group is not written",
         );
         cx.act_me().await;
@@ -223,14 +226,14 @@ async fn last_owner(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     );
     cx.ensure(
         matches!(
-            err(&cx.g.remove_member(mine.id, mine.revision).await),
+            err(&cx.mem().remove_member(mine.id, mine.revision).await),
             Some(Error::LastManager)
         ),
         "remove_member: the last owner cannot leave (the member path says LastManager)",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.set_role(mine.id, mine.revision, None).await),
+            err(&cx.mem().set_role(mine.id, mine.revision, None).await),
             Some(Error::LastManager)
         ),
         "set_role: the last owner cannot be made a plain member (the member path says LastManager)",

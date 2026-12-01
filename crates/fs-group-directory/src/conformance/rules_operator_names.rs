@@ -19,7 +19,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>, own: &crate::groups::Group) {
     for name in spellings {
         let mut d = cx.draft("reserved");
         d.name = name.to_owned();
-        let made = cx.g.create(d).await;
+        let made = cx.rec().create(d).await;
         cx.ensure(
             reserved_problem(&made, Field::Name),
             &format!("create: the name {name:?} is reserved for the group Betreiber"),
@@ -28,7 +28,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>, own: &crate::groups::Group) {
     let mut d = cx.draft("reserved kind");
     d.kind = Some("Betreiber".to_owned());
     cx.ensure(
-        reserved_problem(&cx.g.create(d).await, Field::Kind),
+        reserved_problem(&cx.rec().create(d).await, Field::Kind),
         "create: the kind Betreiber is reserved too",
     );
     let patch = GroupPatch {
@@ -36,7 +36,10 @@ pub(super) async fn rules(cx: &mut Cx<'_>, own: &crate::groups::Group) {
         ..GroupPatch::default()
     };
     cx.ensure(
-        reserved_problem(&cx.g.update(own.id, own.revision, patch).await, Field::Name),
+        reserved_problem(
+            &cx.rec().update(own.id, own.revision, patch).await,
+            Field::Name,
+        ),
         "update: a group is not renamed to the reserved name",
     );
     let kind_patch = GroupPatch {
@@ -45,7 +48,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>, own: &crate::groups::Group) {
     };
     cx.ensure(
         reserved_problem(
-            &cx.g.update(own.id, own.revision, kind_patch).await,
+            &cx.rec().update(own.id, own.revision, kind_patch).await,
             Field::Kind,
         ),
         "update: a group does not take the reserved kind",
@@ -53,7 +56,7 @@ pub(super) async fn rules(cx: &mut Cx<'_>, own: &crate::groups::Group) {
     let mut d = cx.draft("reserved near");
     "Zzconf Betreiber Hilfe".clone_into(&mut d.name);
     cx.ensure(
-        cx.g.create(d).await.is_ok(),
+        cx.rec().create(d).await.is_ok(),
         "create: a name that only contains the word is fine",
     );
 }

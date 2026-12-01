@@ -29,9 +29,10 @@ async fn depth(cx: &mut Cx<'_>) {
         cx.link(w[0].id, w[1].id, NestingMode::BottomUp).await;
     }
     let n = chain.len();
-    let r =
-        cx.g.request_nesting(chain[n - 2].id, chain[n - 1].id, NestingMode::BottomUp)
-            .await;
+    let r = cx
+        .nest()
+        .request_nesting(chain[n - 2].id, chain[n - 1].id, NestingMode::BottomUp)
+        .await;
     cx.ensure(
         matches!(err(&r), Some(Error::TooDeep { max }) if *max == MAX_NESTING_DEPTH),
         "depth: a chain of more than 16 edges is TooDeep",
@@ -46,9 +47,10 @@ async fn sensitive(cx: &mut Cx<'_>) {
         return;
     };
     for (child, parent) in [(s.id, p.id), (p.id, s.id)] {
-        let r =
-            cx.g.request_nesting(child, parent, NestingMode::BottomUp)
-                .await;
+        let r = cx
+            .nest()
+            .request_nesting(child, parent, NestingMode::BottomUp)
+            .await;
         cx.ensure(
             matches!(
                 err(&r),
@@ -59,7 +61,9 @@ async fn sensitive(cx: &mut Cx<'_>) {
     }
     cx.ensure(
         matches!(
-            cx.g.request_nesting(s.id, p.id, NestingMode::Single).await,
+            cx.nest()
+                .request_nesting(s.id, p.id, NestingMode::Single)
+                .await,
             Ok(NestOutcome::Linked(_))
         ),
         "sensitive: Single stays allowed",
@@ -69,8 +73,9 @@ async fn sensitive(cx: &mut Cx<'_>) {
     };
     cx.link(a.id, b.id, NestingMode::BottomUp).await;
     let rev = cx.rev(a.id).await;
-    let r =
-        cx.g.update(
+    let r = cx
+        .rec()
+        .update(
             a.id,
             rev,
             GroupPatch {
@@ -97,15 +102,17 @@ async fn mode_changes(cx: &mut Cx<'_>) {
         return;
     };
     cx.ensure(cx.is_effective(b.id, &x).await, "mode: BottomUp flows");
-    let same =
-        cx.g.change_nesting_mode(e.id, e.revision, NestingMode::BottomUp)
-            .await;
+    let same = cx
+        .nest()
+        .change_nesting_mode(e.id, e.revision, NestingMode::BottomUp)
+        .await;
     cx.ensure(
         matches!(err(&same), Some(Error::AlreadyThere(id)) if *id == e.id),
         "mode: the same mode is AlreadyThere",
     );
-    let stale =
-        cx.g.change_nesting_mode(
+    let stale = cx
+        .nest()
+        .change_nesting_mode(
             e.id,
             crate::groups::shared::Revision(e.revision.0 + 9),
             NestingMode::Single,
@@ -115,9 +122,10 @@ async fn mode_changes(cx: &mut Cx<'_>) {
         matches!(err(&stale), Some(Error::Changed { .. })),
         "mode: an old revision is Changed",
     );
-    let Ok(NestOutcome::Linked(weak)) =
-        cx.g.change_nesting_mode(e.id, e.revision, NestingMode::Single)
-            .await
+    let Ok(NestOutcome::Linked(weak)) = cx
+        .nest()
+        .change_nesting_mode(e.id, e.revision, NestingMode::Single)
+        .await
     else {
         cx.ensure(false, "mode: weakening to Single applies at once");
         return;
@@ -128,9 +136,10 @@ async fn mode_changes(cx: &mut Cx<'_>) {
             && !cx.is_effective(b.id, &x).await,
         "mode: Single, the revision rises, the flow stops",
     );
-    let Ok(NestOutcome::Linked(down)) =
-        cx.g.change_nesting_mode(e.id, weak.revision, NestingMode::TopDown)
-            .await
+    let Ok(NestOutcome::Linked(down)) = cx
+        .nest()
+        .change_nesting_mode(e.id, weak.revision, NestingMode::TopDown)
+        .await
     else {
         cx.ensure(
             false,
@@ -139,24 +148,26 @@ async fn mode_changes(cx: &mut Cx<'_>) {
         return;
     };
     cx.ensure(down.mode == NestingMode::TopDown, "mode: TopDown");
-    let ns =
-        cx.g.nestings(a.id, NestingSide::AsChild)
-            .await
-            .unwrap_or_default();
+    let ns = cx
+        .nest()
+        .nestings(a.id, NestingSide::AsChild)
+        .await
+        .unwrap_or_default();
     cx.ensure(
         ns.len() == 1 && ns[0].mode == NestingMode::TopDown,
         "nestings: the edge shows its mode",
     );
     cx.ensure(
-        cx.g.remove_nesting(e.id, e.revision).await.is_err(),
+        cx.nest().remove_nesting(e.id, e.revision).await.is_err(),
         "remove_nesting: an old revision fails",
     );
     cx.ensure(
-        cx.g.remove_nesting(e.id, down.revision).await.is_ok(),
+        cx.nest().remove_nesting(e.id, down.revision).await.is_ok(),
         "remove_nesting: one side's Manage dissolves",
     );
     cx.ensure(
-        cx.g.nestings(a.id, NestingSide::AsChild)
+        cx.nest()
+            .nestings(a.id, NestingSide::AsChild)
             .await
             .is_ok_and(|e| e.is_empty()),
         "remove_nesting: the edge is gone",
@@ -172,7 +183,10 @@ async fn effect(cx: &mut Cx<'_>) {
     };
     cx.member(c.id, &x).await;
     cx.member(p.id, &y).await;
-    let r = cx.g.nesting_effect(c.id, p.id, NestingMode::BottomUp).await;
+    let r = cx
+        .nest()
+        .nesting_effect(c.id, p.id, NestingMode::BottomUp)
+        .await;
     cx.ensure(
         r.as_ref().is_ok_and(|e| {
             e.groups_affected == 1
@@ -182,25 +196,35 @@ async fn effect(cx: &mut Cx<'_>) {
         }),
         "nesting_effect: BottomUp gains the child's person in the parent",
     );
-    let r = cx.g.nesting_effect(c.id, p.id, NestingMode::Single).await;
+    let r = cx
+        .nest()
+        .nesting_effect(c.id, p.id, NestingMode::Single)
+        .await;
     cx.ensure(
         r.is_ok_and(|e| e.groups_affected == 0),
         "nesting_effect: Single changes nobody",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.nesting_effect(c.id, c.id, NestingMode::BottomUp).await),
+            err(&cx
+                .nest()
+                .nesting_effect(c.id, c.id, NestingMode::BottomUp)
+                .await),
             Some(Error::Cycle { .. })
         ),
         "nesting_effect: the same checks, a Cycle",
     );
-    let before =
-        cx.g.nestings(c.id, NestingSide::AsChild)
-            .await
-            .map_or(9, |e| e.len());
+    let before = cx
+        .nest()
+        .nestings(c.id, NestingSide::AsChild)
+        .await
+        .map_or(9, |e| e.len());
     cx.ensure(before == 0, "nesting_effect: writes nothing");
     if cx.link(c.id, p.id, NestingMode::BottomUp).await.is_some() {
-        let r = cx.g.nesting_effect(c.id, p.id, NestingMode::TopDown).await;
+        let r = cx
+            .nest()
+            .nesting_effect(c.id, p.id, NestingMode::TopDown)
+            .await;
         cx.ensure(
             r.is_ok_and(|e| e.persons_lost == 1 && e.persons_gained == 1),
             "nesting_effect: a mode change loses and gains",
@@ -211,7 +235,10 @@ async fn effect(cx: &mut Cx<'_>) {
     {
         cx.ensure(
             matches!(
-                err(&cx.g.nesting_effect(c.id, p.id, NestingMode::TopDown).await),
+                err(&cx
+                    .nest()
+                    .nesting_effect(c.id, p.id, NestingMode::TopDown)
+                    .await),
                 Some(Error::Forbidden {
                     right: Right::Manage,
                     ..
@@ -236,23 +263,25 @@ async fn walks(cx: &mut Cx<'_>) {
     cx.link(a.id, c.id, NestingMode::BottomUp).await;
     cx.link(b.id, d.id, NestingMode::TopDown).await;
     cx.link(c.id, d.id, NestingMode::BottomUp).await;
-    let up = cx.g.ancestors(a.id).await.unwrap_or_default();
+    let up = cx.nest().ancestors(a.id).await.unwrap_or_default();
     cx.ensure(
         up.len() == 3 && up.contains(&d.id) && up.iter().filter(|g| **g == d.id).count() == 1,
         "ancestors: all modes, a diamond counts each group once",
     );
     cx.ensure(
-        cx.g.descendants(d.id)
+        cx.nest()
+            .descendants(d.id)
             .await
             .is_ok_and(|v| v.len() == 3 && v.contains(&a.id)),
         "descendants: all modes",
     );
     cx.ensure(
-        cx.g.ancestors(d.id).await.is_ok_and(|v| v.is_empty()),
+        cx.nest().ancestors(d.id).await.is_ok_and(|v| v.is_empty()),
         "ancestors: a root has none",
     );
     cx.ensure(
-        cx.g.nestings(d.id, NestingSide::AsParent)
+        cx.nest()
+            .nestings(d.id, NestingSide::AsParent)
             .await
             .is_ok_and(|v| v.len() == 2),
         "nestings: the parent side lists its children",

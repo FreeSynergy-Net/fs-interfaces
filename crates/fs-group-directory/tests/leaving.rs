@@ -2,8 +2,9 @@
 
 use fs_group_directory::groups::shared::{Revision, Utc};
 use fs_group_directory::groups::{
-    Error, GroupDraft, Groups, MemberFilter, Membership, NestingMode, Visibility,
+    Error, GroupDraft, MemberFilter, Membership, NestingMode, Visibility,
 };
+use fs_group_directory::groups::{GroupMemberships, GroupRecords};
 use fs_group_directory::{FakeGroups, group_ref};
 
 fn draft() -> GroupDraft {

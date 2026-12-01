@@ -23,7 +23,8 @@ pub(crate) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
 
 /// Whether `who` holds `Manage` at `g` (the answer of `may_do`, as the asker reads it).
 async fn manages(cx: &Cx<'_>, g: ObjectId, who: &PersonRef) -> bool {
-    cx.g.may_do(g, who, Right::Manage)
+    cx.rig()
+        .may_do(g, who, Right::Manage)
         .await
         .is_ok_and(|d| d.allowed)
 }
@@ -39,7 +40,7 @@ async fn level_and_rights(
         return None;
     }
     let level = v.my_level(g).await.ok();
-    let rights = cx.g.my_rights(g).await.ok();
+    let rights = cx.rig().my_rights(g).await.ok();
     cx.act_me().await;
     Some((level?, rights?.contains(&Right::Manage)))
 }
@@ -66,7 +67,7 @@ async fn flows_no_rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance, label: &str, 
     cx.ensure(
         v.appoint_owner(top.id, &boss).await.is_ok()
             && cx
-                .g
+                .mem()
                 .add_member(top.id, &mgr_top, Some(&role_manager()))
                 .await
                 .is_ok(),
@@ -75,7 +76,8 @@ async fn flows_no_rights(cx: &mut Cx<'_>, v: &dyn GroupGovernance, label: &str, 
     // The low group gets its own owner and manager; the founder hands the low group over and stays a plain member.
     cx.member(low.id, &lo).await;
     cx.ensure(
-        cx.g.add_member(low.id, &mgr_low, Some(&role_manager()))
+        cx.mem()
+            .add_member(low.id, &mgr_low, Some(&role_manager()))
             .await
             .is_ok(),
         "setup: a manager of the low group",

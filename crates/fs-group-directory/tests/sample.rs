@@ -3,9 +3,10 @@
 
 use fs_group_directory::groups::shared::PersonArt;
 use fs_group_directory::groups::{
-    FindingKind, GroupMembers, GroupQuery, Groups, InvitationState, MirrorStep, Mirroring,
-    NestingMode, NestingSide, ParentFilter, PersonDirectory, RequestSide, RequestState,
+    FindingKind, GroupMembers, GroupQuery, InvitationState, MirrorStep, Mirroring, NestingMode,
+    NestingSide, ParentFilter, PersonDirectory, RequestSide, RequestState,
 };
+use fs_group_directory::groups::{GroupInvitations, GroupMemberships, GroupNestings, GroupRecords};
 use fs_group_directory::{group_ref, sample};
 
 fn all() -> GroupQuery {

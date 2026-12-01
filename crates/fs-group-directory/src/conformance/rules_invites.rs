@@ -19,7 +19,7 @@ async fn invitations(cx: &mut Cx<'_>) {
     let (Some(g), Some(p)) = (cx.group("inv").await, cx.person(Kind::Human).await) else {
         return;
     };
-    let Ok(inv) = cx.g.invite(g.id, &p, None, None).await else {
+    let Ok(inv) = cx.inv().invite(g.id, &p, None, None).await else {
         cx.ensure(false, "invite: the manager invites");
         return;
     };
@@ -27,33 +27,34 @@ async fn invitations(cx: &mut Cx<'_>) {
         inv.state == InvitationState::Pending && inv.invitee == p && inv.group == g.id,
         "invite: pending, with the invitee",
     );
-    cx.ensure(matches!(err(&cx.g.invite(g.id, &p, None, None).await), Some(Error::AlreadyThere(id)) if *id == inv.id), "invite: an open invitation again is AlreadyThere");
+    cx.ensure(matches!(err(&cx.inv().invite(g.id, &p, None, None).await), Some(Error::AlreadyThere(id)) if *id == inv.id), "invite: an open invitation again is AlreadyThere");
     cx.ensure(
         matches!(
-            err(&cx.g.invite(g.id, &group_ref(g.id), None, None).await),
+            err(&cx.inv().invite(g.id, &group_ref(g.id), None, None).await),
             Some(Error::WrongArt { .. })
         ),
         "invite: a group is WrongArt",
     );
     let past = crate::groups::shared::Utc::from_millis(1);
-    let bad = cx.g.invite(g.id, &p, None, Some(past)).await;
+    let bad = cx.inv().invite(g.id, &p, None, Some(past)).await;
     cx.ensure(matches!(err(&bad), Some(Error::Invalid(v)) if v.iter().any(|x| x.field == Field::Expires && x.problem == ProblemKind::InPast)), "invite: an expiry in the past is Invalid");
     cx.ensure(
-        cx.g.invitations(g.id).await.is_ok_and(|v| v.len() == 1),
+        cx.inv().invitations(g.id).await.is_ok_and(|v| v.len() == 1),
         "invitations: the group's list",
     );
     if !cx.act(&p).await {
         return;
     }
     cx.ensure(
-        cx.g.my_invitations()
+        cx.inv()
+            .my_invitations()
             .await
             .is_ok_and(|v| v.iter().any(|i| i.id == inv.id)),
         "my_invitations: the invitee sees it",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.invitations(g.id).await),
+            err(&cx.inv().invitations(g.id).await),
             Some(Error::Forbidden {
                 right: Right::Read,
                 ..
@@ -64,7 +65,7 @@ async fn invitations(cx: &mut Cx<'_>) {
     cx.ensure(
         matches!(
             err(&cx
-                .g
+                .inv()
                 .answer_invitation(
                     inv.id,
                     Revision(inv.revision.0 + 9),
@@ -75,9 +76,10 @@ async fn invitations(cx: &mut Cx<'_>) {
         ),
         "answer_invitation: an old revision is Changed",
     );
-    let joined =
-        cx.g.answer_invitation(inv.id, inv.revision, InvitationAnswer::Accept)
-            .await;
+    let joined = cx
+        .inv()
+        .answer_invitation(inv.id, inv.revision, InvitationAnswer::Accept)
+        .await;
     let Ok(InvitationOutcome::Joined(m)) = joined else {
         cx.ensure(false, "answer_invitation: Accept gives a membership");
         return;
@@ -87,19 +89,21 @@ async fn invitations(cx: &mut Cx<'_>) {
         "answer_invitation: the membership names its invitation",
     );
     cx.ensure(
-        cx.g.my_invitations().await.is_ok_and(|v| v.is_empty()),
+        cx.inv().my_invitations().await.is_ok_and(|v| v.is_empty()),
         "my_invitations: an answered one is gone",
     );
-    let again =
-        cx.g.answer_invitation(inv.id, inv.revision, InvitationAnswer::Accept)
-            .await;
+    let again = cx
+        .inv()
+        .answer_invitation(inv.id, inv.revision, InvitationAnswer::Accept)
+        .await;
     cx.ensure(
         err(&again).is_some(),
         "answer_invitation: answering twice fails",
     );
     cx.act_me().await;
     cx.ensure(
-        cx.g.invitations(g.id)
+        cx.inv()
+            .invitations(g.id)
             .await
             .is_ok_and(|v| v[0].state == InvitationState::Accepted && v[0].answered.is_some()),
         "invitations: Accepted with the answer time",
@@ -116,8 +120,8 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         return;
     };
     let (Ok(ip), Ok(iq)) = (
-        cx.g.invite(g.id, &p, None, None).await,
-        cx.g.invite(g.id, &q, None, None).await,
+        cx.inv().invite(g.id, &p, None, None).await,
+        cx.inv().invite(g.id, &q, None, None).await,
     ) else {
         return;
     };
@@ -125,7 +129,7 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         cx.ensure(
             matches!(
                 err(&cx
-                    .g
+                    .inv()
                     .answer_invitation(ip.id, ip.revision, InvitationAnswer::Accept)
                     .await),
                 Some(Error::NotInvitee)
@@ -134,7 +138,7 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         );
         cx.ensure(
             matches!(
-                err(&cx.g.revoke_invitation(ip.id, ip.revision).await),
+                err(&cx.inv().revoke_invitation(ip.id, ip.revision).await),
                 Some(Error::Forbidden {
                     right: Right::RemoveMembers,
                     ..
@@ -144,17 +148,18 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         );
     }
     if cx.act(&p).await {
-        let d =
-            cx.g.answer_invitation(ip.id, ip.revision, InvitationAnswer::Decline)
-                .await;
+        let d = cx
+            .inv()
+            .answer_invitation(ip.id, ip.revision, InvitationAnswer::Decline)
+            .await;
         cx.ensure(matches!(d, Ok(InvitationOutcome::Declined(ref i)) if i.state == InvitationState::Declined), "answer_invitation: Decline");
         cx.ensure(
-            cx.g.groups_of(&p).await.is_ok_and(|v| v.is_empty()),
+            cx.mem().groups_of(&p).await.is_ok_and(|v| v.is_empty()),
             "answer_invitation: Decline makes no membership",
         );
     }
     cx.act_me().await;
-    let rv = cx.g.revoke_invitation(iq.id, iq.revision).await;
+    let rv = cx.inv().revoke_invitation(iq.id, iq.revision).await;
     cx.ensure(
         rv.as_ref()
             .is_ok_and(|i| i.state == InvitationState::Revoked),
@@ -163,7 +168,7 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
     cx.ensure(
         matches!(
             err(&cx
-                .g
+                .inv()
                 .revoke_invitation(iq.id, rv.map_or(iq.revision, |i| i.revision))
                 .await),
             Some(Error::InvitationClosed(InvitationState::Revoked))
@@ -178,7 +183,7 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         return;
     };
     let soon = crate::groups::shared::Utc::from_millis(h.created.millis() + 3_600_000);
-    let Ok(ie) = cx.g.invite(h.id, &s, None, Some(soon)).await else {
+    let Ok(ie) = cx.inv().invite(h.id, &s, None, Some(soon)).await else {
         return;
     };
     if !cx.fx.advance_clock(2 * 3_600_000).await {
@@ -186,15 +191,17 @@ async fn invitation_ends(cx: &mut Cx<'_>) {
         return;
     }
     cx.ensure(
-        cx.g.invitations(h.id)
+        cx.inv()
+            .invitations(h.id)
             .await
             .is_ok_and(|v| v[0].state == InvitationState::Expired),
         "invitations: past its date it reads as Expired",
     );
     if cx.act(&s).await {
-        let r =
-            cx.g.answer_invitation(ie.id, ie.revision, InvitationAnswer::Accept)
-                .await;
+        let r = cx
+            .inv()
+            .answer_invitation(ie.id, ie.revision, InvitationAnswer::Accept)
+            .await;
         cx.ensure(
             matches!(
                 err(&r),

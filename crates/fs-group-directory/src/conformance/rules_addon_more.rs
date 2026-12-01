@@ -98,19 +98,22 @@ async fn snapshot(
             .into_iter()
             .map(|e| e.person)
             .collect(),
-        cx.g.members(g, MemberFilter::Current, None, 100)
+        cx.mem()
+            .members(g, MemberFilter::Current, None, 100)
             .await
             .map(|m| m.items.len())
             .ok(),
-        cx.g.may_do(g, p, Right::Manage)
+        cx.rig()
+            .may_do(g, p, Right::Manage)
             .await
             .map(|d| d.allowed)
             .ok(),
-        cx.g.nestings(g, NestingSide::AsChild)
+        cx.nest()
+            .nestings(g, NestingSide::AsChild)
             .await
             .map(|n| n.len())
             .ok(),
-        cx.g.my_rights(g).await.ok(),
+        cx.rig().my_rights(g).await.ok(),
         v.owners(g).await.map(|o| o.len()).ok(),
     )
 }

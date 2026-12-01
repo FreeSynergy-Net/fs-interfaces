@@ -3,7 +3,8 @@
 
 use fs_group_directory::FakeGroups;
 use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Error, GroupDraft, Groups, NestOutcome, NestingMode, Visibility};
+use fs_group_directory::groups::{Error, GroupDraft, NestOutcome, NestingMode, Visibility};
+use fs_group_directory::groups::{GroupNestings, GroupRecords};
 
 fn draft(name: &str) -> GroupDraft {
     GroupDraft {

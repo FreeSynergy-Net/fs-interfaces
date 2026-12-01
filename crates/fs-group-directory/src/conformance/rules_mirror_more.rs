@@ -112,7 +112,8 @@ async fn hull_rules(cx: &mut Cx<'_>, mir: &dyn Mirroring, dir: &dyn GroupDirecto
     ) else {
         return;
     };
-    cx.g.add_member(admins.id, &boss, Some(&admin_role))
+    cx.mem()
+        .add_member(admins.id, &boss, Some(&admin_role))
         .await
         .ok();
     cx.member(low.id, &odd).await;

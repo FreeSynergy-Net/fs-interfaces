@@ -33,7 +33,8 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
 
 /// Whether `who` holds `Read` on `res` (the answer of `may_do`).
 async fn reads(cx: &Cx<'_>, res: &Group, who: &PersonRef) -> bool {
-    cx.g.may_do(res.id, who, Right::Read)
+    cx.rig()
+        .may_do(res.id, who, Right::Read)
         .await
         .is_ok_and(|d| d.allowed)
 }
@@ -59,7 +60,8 @@ async fn chain(cx: &mut Cx<'_>, label: &str, mode: NestingMode) {
 
     // A right of the top group (held as holder) and who of the lower group gets it.
     cx.ensure(
-        cx.g.grant(res.id, &group_ref(top.id), Right::Read)
+        cx.rig()
+            .grant(res.id, &group_ref(top.id), Right::Read)
             .await
             .is_ok(),
         "setup: a right held by the top group",
@@ -78,7 +80,8 @@ async fn chain(cx: &mut Cx<'_>, label: &str, mode: NestingMode) {
         return;
     };
     cx.ensure(
-        cx.g.grant(res2.id, &group_ref(low.id), Right::Read)
+        cx.rig()
+            .grant(res2.id, &group_ref(low.id), Right::Read)
             .await
             .is_ok(),
         "setup: a right held by the low group",

@@ -23,7 +23,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         "add_member: a new membership has no until",
     );
     cx.ensure(
-        cx.g.remove_member(mq.id, mq.revision).await.is_ok(),
+        cx.mem().remove_member(mq.id, mq.revision).await.is_ok(),
         "remove_member: leaving works",
     );
 
@@ -52,13 +52,13 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     );
     cx.ensure(
         matches!(
-            err(&cx.g.remove_member(mq.id, mq.revision).await),
+            err(&cx.mem().remove_member(mq.id, mq.revision).await),
             Some(Error::NotFound(_))
         ),
         "remove_member: a membership that already ended is NotFound",
     );
     cx.ensure(
-        cx.g.add_member(g.id, &q, None).await.is_ok(),
+        cx.mem().add_member(g.id, &q, None).await.is_ok(),
         "add_member: the one who left can join again (a new row)",
     );
     let now = list(cx, g.id, MemberFilter::Current)
@@ -71,7 +71,8 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
 }
 
 async fn list(cx: &Cx<'_>, group: ObjectId, filter: MemberFilter) -> Result<Vec<Membership>> {
-    cx.g.members(group, filter, None, 100)
+    cx.mem()
+        .members(group, filter, None, 100)
         .await
         .map(|p| p.items)
 }

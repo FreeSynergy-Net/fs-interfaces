@@ -17,6 +17,7 @@
 
 mod cx;
 mod fixture;
+mod parts;
 mod rules_addon;
 mod rules_addon_more;
 mod rules_deep;
@@ -42,6 +43,7 @@ mod rules_owner;
 mod rules_owner_exit;
 mod rules_owner_more;
 mod rules_owner_roles;
+mod rules_records;
 mod rules_requests;
 mod rules_requests_more;
 mod rules_rights;
@@ -53,4 +55,7 @@ mod run;
 
 pub use cx::Report;
 pub use fixture::{ByHand, ConformanceFixture, Kind};
-pub use run::{run_conformance, run_conformance_governance};
+pub use run::{
+    run_conformance, run_conformance_governance, run_group_invitations, run_group_log,
+    run_group_memberships, run_group_nestings, run_group_records, run_group_rights,
+};

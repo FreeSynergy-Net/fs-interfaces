@@ -71,8 +71,8 @@ impl Fx {
 
 #[async_trait]
 impl ConformanceFixture for Fx {
-    fn groups(&self) -> &dyn Groups {
-        self.provider.as_ref()
+    fn groups(&self) -> Option<&dyn Groups> {
+        Some(&*self.provider)
     }
     fn governance(&self) -> Option<&dyn GroupGovernance> {
         self.gov.as_deref()

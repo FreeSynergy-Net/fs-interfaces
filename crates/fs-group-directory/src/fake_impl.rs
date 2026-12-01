@@ -6,17 +6,18 @@ use crate::fake::FakeGroups;
 use crate::groups::shared::{ObjectId, Page, PersonRef, Place, Reference, Revision, Utc};
 use crate::groups::{
     Change, Decision, Deleted, DirectoryId, EffectiveGroup, EffectiveMember, FindingId, Grant,
-    Group, GroupCard, GroupDirectory, GroupDraft, GroupMembers, GroupMirrorState, GroupPatch,
-    GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
-    InvitationOutcome, MemberFilter, Membership, MirrorError, MirrorPlan, MirrorReport,
-    MirrorStatus, MirrorTicket, Mirroring, NestOutcome, Nesting, NestingEffect, NestingMode,
-    NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef,
+    Group, GroupCard, GroupDirectory, GroupDraft, GroupInvitations, GroupLog, GroupMembers,
+    GroupMemberships, GroupMirrorState, GroupNestings, GroupPatch, GroupQuery, GroupRecords,
+    GroupRights, GroupSummary, HistoryEntry, Invitation, InvitationAnswer, InvitationOutcome,
+    MemberFilter, Membership, MirrorError, MirrorPlan, MirrorReport, MirrorStatus, MirrorTicket,
+    Mirroring, NestOutcome, Nesting, NestingEffect, NestingMode, NestingRequest, NestingSide,
+    RequestAnswer, RequestSide, Result, Right, RoleRef,
 };
 use crate::state::State;
 use async_trait::async_trait;
 
 #[async_trait]
-impl Groups for FakeGroups {
+impl GroupRecords for FakeGroups {
     async fn list(
         &self,
         query: &GroupQuery,
@@ -43,6 +44,10 @@ impl Groups for FakeGroups {
     async fn restore(&self, id: ObjectId) -> Result<Group> {
         self.lock().restore(id)
     }
+}
+
+#[async_trait]
+impl GroupNestings for FakeGroups {
     async fn request_nesting(
         &self,
         child: ObjectId,
@@ -102,6 +107,10 @@ impl Groups for FakeGroups {
     async fn descendants(&self, id: ObjectId) -> Result<Vec<ObjectId>> {
         self.lock().descendants(id)
     }
+}
+
+#[async_trait]
+impl GroupMemberships for FakeGroups {
     async fn members(
         &self,
         group: ObjectId,
@@ -141,6 +150,10 @@ impl Groups for FakeGroups {
     async fn groups_of(&self, person: &PersonRef) -> Result<Vec<EffectiveGroup>> {
         self.lock().groups_of(person)
     }
+}
+
+#[async_trait]
+impl GroupInvitations for FakeGroups {
     async fn invitations(&self, group: ObjectId) -> Result<Vec<Invitation>> {
         self.lock().invitations(group)
     }
@@ -171,6 +184,10 @@ impl Groups for FakeGroups {
     ) -> Result<Invitation> {
         self.lock().revoke_invitation(invitation, expected)
     }
+}
+
+#[async_trait]
+impl GroupRights for FakeGroups {
     async fn grants(&self, group: ObjectId) -> Result<Vec<Grant>> {
         self.lock().grants(group)
     }
@@ -186,6 +203,10 @@ impl Groups for FakeGroups {
     async fn my_rights(&self, group: ObjectId) -> Result<Vec<Right>> {
         self.lock().my_rights(group)
     }
+}
+
+#[async_trait]
+impl GroupLog for FakeGroups {
     async fn changes(&self, since: Option<&Place>, size: usize) -> Result<Page<Change>> {
         Ok(self.lock().changes(since, size))
     }

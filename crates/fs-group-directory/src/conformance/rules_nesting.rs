@@ -46,7 +46,7 @@ async fn flows(cx: &mut Cx<'_>) {
         "BottomUp: nothing flows down",
     );
     cx.ensure(
-        cx.g.groups_of(&x).await.is_ok_and(|g| {
+        cx.mem().groups_of(&x).await.is_ok_and(|g| {
             g.iter()
                 .any(|e| e.group == up.id && e.direct.is_none() && !e.inherited.is_empty())
         }),
@@ -84,7 +84,7 @@ async fn flows(cx: &mut Cx<'_>) {
     cx.ensure(
         !cx.is_effective(a.id, &s).await
             && cx
-                .g
+                .nest()
                 .nestings(b.id, NestingSide::AsChild)
                 .await
                 .is_ok_and(|e| e.len() == 1),
@@ -116,12 +116,13 @@ async fn rights_flow(cx: &mut Cx<'_>) {
     cx.link(side.id, top.id, NestingMode::Single).await;
     let holder = crate::ids::group_ref(top.id);
     cx.ensure(
-        cx.g.grant(target.id, &holder, Right::AddMembers)
+        cx.rig()
+            .grant(target.id, &holder, Right::AddMembers)
             .await
             .is_ok(),
         "grant: a group may hold a right",
     );
-    let d = cx.g.may_do(target.id, &u, Right::AddMembers).await;
+    let d = cx.rig().may_do(target.id, &u, Right::AddMembers).await;
     cx.ensure(
         d.as_ref().is_ok_and(|d| {
             d.allowed && matches!(d.reason, Reason::ViaGroup { holder: Some(h), .. } if h == top.id)
@@ -129,19 +130,22 @@ async fn rights_flow(cx: &mut Cx<'_>) {
         "rights: BottomUp, the upper group's right holds for everyone below",
     );
     cx.ensure(
-        cx.g.may_do(target.id, &t, Right::AddMembers)
+        cx.rig()
+            .may_do(target.id, &t, Right::AddMembers)
             .await
             .is_ok_and(|d| d.allowed),
         "rights: a direct member of the holder group may",
     );
     cx.ensure(
-        cx.g.may_do(target.id, &s, Right::AddMembers)
+        cx.rig()
+            .may_do(target.id, &s, Right::AddMembers)
             .await
             .is_ok_and(|d| !d.allowed && d.reason == Reason::NoGrant),
         "rights: Single carries no right",
     );
     cx.ensure(
-        cx.g.may_do(target.id, &u, Right::Manage)
+        cx.rig()
+            .may_do(target.id, &u, Right::Manage)
             .await
             .is_ok_and(|d| !d.allowed),
         "rights: AddMembers is not Manage",
@@ -158,15 +162,17 @@ async fn rights_flow(cx: &mut Cx<'_>) {
     };
     cx.member(chiefs.id, &chief).await;
     cx.link(deputies.id, chiefs.id, NestingMode::TopDown).await;
-    cx.g.grant(
-        thing.id,
-        &crate::ids::group_ref(deputies.id),
-        Right::RemoveMembers,
-    )
-    .await
-    .ok();
+    cx.rig()
+        .grant(
+            thing.id,
+            &crate::ids::group_ref(deputies.id),
+            Right::RemoveMembers,
+        )
+        .await
+        .ok();
     cx.ensure(
-        cx.g.may_do(thing.id, &chief, Right::RemoveMembers)
+        cx.rig()
+            .may_do(thing.id, &chief, Right::RemoveMembers)
             .await
             .is_ok_and(|d| d.allowed),
         "rights: TopDown, Chiefs may what the Deputies may",
@@ -221,7 +227,7 @@ async fn cycles(cx: &mut Cx<'_>) {
         NestingMode::TopDown,
         NestingMode::Single,
     ] {
-        let r = cx.g.request_nesting(a.id, a.id, mode).await;
+        let r = cx.nest().request_nesting(a.id, a.id, mode).await;
         cx.ensure(
             matches!(err(&r), Some(Error::Cycle { path }) if *path == vec![a.id, a.id]),
             "cycle: an edge to itself is Cycle [A, A] in every mode",
@@ -230,28 +236,39 @@ async fn cycles(cx: &mut Cx<'_>) {
     let Some(ab) = cx.link(a.id, b.id, NestingMode::BottomUp).await else {
         return;
     };
-    let again =
-        cx.g.request_nesting(a.id, b.id, NestingMode::BottomUp)
-            .await;
+    let again = cx
+        .nest()
+        .request_nesting(a.id, b.id, NestingMode::BottomUp)
+        .await;
     cx.ensure(
         matches!(err(&again), Some(Error::AlreadyThere(id)) if *id == ab.id),
         "edge: the same pair again is AlreadyThere with the id",
     );
-    let other = cx.g.request_nesting(a.id, b.id, NestingMode::TopDown).await;
+    let other = cx
+        .nest()
+        .request_nesting(a.id, b.id, NestingMode::TopDown)
+        .await;
     cx.ensure(
         matches!(err(&other), Some(Error::AlreadyThere(id)) if *id == ab.id),
         "edge: the same pair in another mode is AlreadyThere too",
     );
-    let back = cx.g.request_nesting(b.id, a.id, NestingMode::Single).await;
+    let back = cx
+        .nest()
+        .request_nesting(b.id, a.id, NestingMode::Single)
+        .await;
     cx.ensure(
         matches!(err(&back), Some(Error::Cycle { .. })),
         "cycle: the reverse pair is a Cycle in the tree, also with Single",
     );
     cx.link(b.id, c.id, NestingMode::BottomUp).await;
-    let mixed = cx.g.request_nesting(a.id, c.id, NestingMode::TopDown).await;
+    let mixed = cx
+        .nest()
+        .request_nesting(a.id, c.id, NestingMode::TopDown)
+        .await;
     cx.ensure(matches!(err(&mixed), Some(Error::Cycle { path }) if path.len() >= 3 && path.first() == path.last()), "cycle: a cycle over mixed modes without a tree cycle has a path");
     cx.ensure(
-        cx.g.request_nesting(c.id, a.id, NestingMode::BottomUp)
+        cx.nest()
+            .request_nesting(c.id, a.id, NestingMode::BottomUp)
             .await
             .is_err(),
         "cycle: a longer cycle in the tree",

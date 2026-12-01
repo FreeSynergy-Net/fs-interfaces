@@ -4,7 +4,10 @@
 //! who asks and how the clock moves, so the same rules run against the fake and later against `LocalGroups`).
 
 use crate::groups::shared::{ObjectId, PersonRef};
-use crate::groups::{GroupDirectory, GroupMembers, Groups, Mirroring, RoleRef};
+use crate::groups::{
+    GroupDirectory, GroupInvitations, GroupLog, GroupMembers, GroupMemberships, GroupNestings,
+    GroupRecords, GroupRights, Groups, Mirroring, RoleRef,
+};
 use crate::groups::{GroupGovernance, LocalOperator};
 use async_trait::async_trait;
 
@@ -34,8 +37,41 @@ pub enum ByHand {
 /// (`false` / `None`); the rules that need it are skipped.
 #[async_trait]
 pub trait ConformanceFixture: Send + Sync {
-    /// The provider under test.
-    fn groups(&self) -> &dyn Groups;
+    /// The whole provider under test (all six traits); `None` for a provider that carries only some of them.
+    /// The six views below default to this one; a partial provider overrides the ones it has instead.
+    fn groups(&self) -> Option<&dyn Groups> {
+        None
+    }
+
+    /// The `GroupRecords` view (the part every provider carries).
+    fn records(&self) -> Option<&dyn GroupRecords> {
+        self.groups().map(|g| g as &dyn GroupRecords)
+    }
+
+    /// The `GroupMemberships` view.
+    fn memberships(&self) -> Option<&dyn GroupMemberships> {
+        self.groups().map(|g| g as &dyn GroupMemberships)
+    }
+
+    /// The `GroupNestings` view.
+    fn nestings(&self) -> Option<&dyn GroupNestings> {
+        self.groups().map(|g| g as &dyn GroupNestings)
+    }
+
+    /// The `GroupInvitations` view.
+    fn invitations(&self) -> Option<&dyn GroupInvitations> {
+        self.groups().map(|g| g as &dyn GroupInvitations)
+    }
+
+    /// The `GroupRights` view.
+    fn rights(&self) -> Option<&dyn GroupRights> {
+        self.groups().map(|g| g as &dyn GroupRights)
+    }
+
+    /// The `GroupLog` view.
+    fn log(&self) -> Option<&dyn GroupLog> {
+        self.groups().map(|g| g as &dyn GroupLog)
+    }
 
     /// The `GroupGovernance` view of the same provider; `None` skips the governance rules. For the scope rules the asking person at
     /// the start of the run is the installer of the provider (she hands out the first `Project` scope).

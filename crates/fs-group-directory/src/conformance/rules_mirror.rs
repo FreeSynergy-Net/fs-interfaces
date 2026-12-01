@@ -187,7 +187,7 @@ async fn plan_and_run(cx: &mut Cx<'_>, mir: &dyn Mirroring, dir: &dyn GroupDirec
     );
     // A group deleted after the run: Remove, and its arc is an unnest.
     let rev = cx.rev(c.id).await;
-    cx.g.delete(c.id, rev).await.ok();
+    cx.rec().delete(c.id, rev).await.ok();
     let plan = mir.mirror_plan(dir).await;
     cx.ensure(
         plan.as_ref().is_ok_and(|p| {

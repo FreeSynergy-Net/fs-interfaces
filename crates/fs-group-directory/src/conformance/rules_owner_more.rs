@@ -60,7 +60,8 @@ async fn candidates(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "appoint_owner: a human who is not yet a member joins as owner",
     );
     cx.ensure(
-        cx.g.members(g.id, MemberFilter::Current, None, 100)
+        cx.mem()
+            .members(g.id, MemberFilter::Current, None, 100)
             .await
             .is_ok_and(|p| {
                 p.items
@@ -239,7 +240,8 @@ async fn modes(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
     );
     if let Some(e) = e1 {
         cx.ensure(
-            cx.g.change_nesting_mode(e.id, e.revision, NestingMode::Single)
+            cx.nest()
+                .change_nesting_mode(e.id, e.revision, NestingMode::Single)
                 .await
                 .is_ok(),
             "setup: change one edge",
@@ -251,7 +253,8 @@ async fn modes(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
             "default_mode of the group stays when an edge changes",
         );
         cx.ensure(
-            cx.g.nestings(child.id, crate::groups::NestingSide::AsChild)
+            cx.nest()
+                .nestings(child.id, crate::groups::NestingSide::AsChild)
                 .await
                 .is_ok_and(|n| {
                     n.iter().any(|x| x.mode == NestingMode::BottomUp)

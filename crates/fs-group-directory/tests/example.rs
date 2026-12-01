@@ -3,9 +3,10 @@
 
 use fs_group_directory::groups::MemberFilter;
 use fs_group_directory::groups::{
-    GroupDraft, GroupGovernance, GroupQuery, Groups, Mirroring, NestingMode, ParentFilter, Right,
-    Scope, Visibility,
+    GroupDraft, GroupGovernance, GroupQuery, Mirroring, NestingMode, ParentFilter, Right, Scope,
+    Visibility,
 };
+use fs_group_directory::groups::{GroupMemberships, GroupRecords, GroupRights};
 use fs_group_directory::{EXAMPLE_LOCAL_MEMBERS, FakeMirror, ROLE_TEMPLATES, example};
 
 #[tokio::test]

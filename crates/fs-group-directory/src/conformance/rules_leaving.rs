@@ -27,7 +27,7 @@ async fn leaving(cx: &mut Cx<'_>) {
     if cx.act(&p).await {
         cx.ensure(
             matches!(
-                err(&cx.g.remove_member(mq.id, mq.revision).await),
+                err(&cx.mem().remove_member(mq.id, mq.revision).await),
                 Some(Error::Forbidden {
                     right: Right::RemoveMembers,
                     ..
@@ -36,7 +36,7 @@ async fn leaving(cx: &mut Cx<'_>) {
             "remove_member: another member without the right is Forbidden(RemoveMembers)",
         );
         cx.ensure(
-            cx.g.remove_member(mp.id, mp.revision).await.is_ok(),
+            cx.mem().remove_member(mp.id, mp.revision).await.is_ok(),
             "remove_member: a person leaves on her own",
         );
         cx.act_me().await;
@@ -52,31 +52,32 @@ async fn leaving(cx: &mut Cx<'_>) {
     let Some(boss_member) = cx.member(holders.id, &boss).await else {
         return;
     };
-    let mine = cx.g.grants(target.id).await.unwrap_or_default();
+    let mine = cx.rig().grants(target.id).await.unwrap_or_default();
     let Some(own) = mine.iter().find(|x| x.right == Right::Manage) else {
         return;
     };
     cx.ensure(
         matches!(
-            err(&cx.g.revoke_grant(own.id, own.revision).await),
+            err(&cx.rig().revoke_grant(own.id, own.revision).await),
             Some(Error::LastManager)
         ),
         "revoke_grant: the last Manage holder is LastManager",
     );
     cx.ensure(
-        cx.g.grant(target.id, &group_ref(holders.id), Right::Manage)
+        cx.rig()
+            .grant(target.id, &group_ref(holders.id), Right::Manage)
             .await
             .is_ok(),
         "grant: Manage to a group",
     );
     cx.ensure(
-        cx.g.revoke_grant(own.id, own.revision).await.is_ok(),
+        cx.rig().revoke_grant(own.id, own.revision).await.is_ok(),
         "revoke_grant: not the last any more",
     );
     cx.ensure(
         matches!(
             err(&cx
-                .g
+                .mem()
                 .remove_member(boss_member.id, boss_member.revision)
                 .await),
             Some(Error::LastManager)
@@ -96,32 +97,34 @@ async fn paging(cx: &mut Cx<'_>) {
         };
         cx.member(a.id, &p).await;
     }
-    let first = cx.g.members(a.id, MemberFilter::Current, None, 2).await;
+    let first = cx.mem().members(a.id, MemberFilter::Current, None, 2).await;
     let Ok(first) = first else { return };
     cx.ensure(
         first.items.len() == 2 && first.next.is_some(),
         "members: a page of 2 has a next",
     );
-    let rest =
-        cx.g.members(a.id, MemberFilter::Current, first.next.as_ref(), 5)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let rest = cx
+        .mem()
+        .members(a.id, MemberFilter::Current, first.next.as_ref(), 5)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     cx.ensure(
         rest.len() == 2 && first.items.iter().all(|m| m.id != rest[0].id),
         "members: the next page has the rest, none twice",
     );
-    let eff = cx.g.effective_members(b.id, None, 2).await;
+    let eff = cx.mem().effective_members(b.id, None, 2).await;
     let Ok(eff) = eff else { return };
     cx.ensure(
         eff.items.len() == 2 && eff.next.is_some(),
         "effective_members: a page of 2 has a next",
     );
-    let rest =
-        cx.g.effective_members(b.id, eff.next.as_ref(), 5)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let rest = cx
+        .mem()
+        .effective_members(b.id, eff.next.as_ref(), 5)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     cx.ensure(
         rest.len() == 2,
         "effective_members: the stable order, the rest on the next page",

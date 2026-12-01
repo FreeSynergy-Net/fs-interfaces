@@ -3,10 +3,10 @@
 //! Pattern: Test helper (plain functions; a setup that fails is a failure of the rule "setup", never a panic).
 
 use super::fixture::{ConformanceFixture, Kind};
+use super::parts::Parts;
 use crate::groups::shared::{ObjectId, PersonRef, Revision};
 use crate::groups::{
-    Error, Group, GroupDraft, Groups, Membership, NestOutcome, Nesting, NestingMode, Result,
-    Visibility,
+    Error, Group, GroupDraft, Membership, NestOutcome, Nesting, NestingMode, Result, Visibility,
 };
 
 /// The failed and the skipped rules of a run; empty `failures` means conformant.
@@ -35,7 +35,7 @@ impl Report {
 /// Fixture, report and a counter for names of one run.
 pub(crate) struct Cx<'a> {
     pub fx: &'a dyn ConformanceFixture,
-    pub g: &'a dyn Groups,
+    pub parts: Parts<'a>,
     pub gov: Option<&'a dyn crate::groups::GroupGovernance>,
     pub report: Report,
     pub me: PersonRef,
@@ -52,7 +52,7 @@ impl<'a> Cx<'a> {
         let me = fx.me().await?;
         Some(Cx {
             fx,
-            g: fx.groups(),
+            parts: Parts::of(fx),
             gov: fx.governance(),
             report: Report::default(),
             me,
@@ -90,7 +90,7 @@ impl<'a> Cx<'a> {
     }
 
     pub(crate) async fn group_from(&mut self, draft: GroupDraft) -> Option<Group> {
-        let made = self.g.create(draft).await;
+        let made = self.rec().create(draft).await;
         self.ensure(
             made.is_ok(),
             &format!("setup: create group ({:?})", made.as_ref().err()),
@@ -134,7 +134,7 @@ impl<'a> Cx<'a> {
 
     /// The group as stored now.
     pub(crate) async fn fresh(&self, id: ObjectId) -> Option<Group> {
-        self.g.get(id).await.ok().flatten()
+        self.rec().get(id).await.ok().flatten()
     }
 
     pub(crate) async fn rev(&self, id: ObjectId) -> Revision {
@@ -148,7 +148,7 @@ impl<'a> Cx<'a> {
         parent: ObjectId,
         mode: NestingMode,
     ) -> Option<Nesting> {
-        if let Ok(NestOutcome::Linked(e)) = self.g.request_nesting(child, parent, mode).await {
+        if let Ok(NestOutcome::Linked(e)) = self.nest().request_nesting(child, parent, mode).await {
             return Some(e);
         }
         self.ensure(false, "setup: link two groups");
@@ -161,7 +161,7 @@ impl<'a> Cx<'a> {
         group: ObjectId,
         person: &PersonRef,
     ) -> Option<Membership> {
-        let made = self.g.add_member(group, person, None).await;
+        let made = self.mem().add_member(group, person, None).await;
         self.ensure(
             made.is_ok(),
             &format!("setup: add member ({:?})", made.as_ref().err()),
@@ -171,7 +171,7 @@ impl<'a> Cx<'a> {
 
     /// All effective members of a group.
     pub(crate) async fn effective(&self, group: ObjectId) -> Vec<crate::groups::EffectiveMember> {
-        self.g
+        self.mem()
             .effective_members(group, None, 1000)
             .await
             .map(|p| p.items)

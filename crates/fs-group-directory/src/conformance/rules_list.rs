@@ -28,7 +28,7 @@ async fn listing(cx: &mut Cx<'_>) {
         member: None,
         include_deleted: false,
     };
-    let first = cx.g.list(&q, None, 2).await;
+    let first = cx.rec().list(&q, None, 2).await;
     let Ok(first) = first else {
         cx.ensure(false, "list: answers");
         return;
@@ -37,11 +37,12 @@ async fn listing(cx: &mut Cx<'_>) {
         first.items.len() == 2 && first.next.is_some(),
         "list: a page of 2 has a next",
     );
-    let rest =
-        cx.g.list(&q, first.next.as_ref(), 10)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let rest = cx
+        .rec()
+        .list(&q, first.next.as_ref(), 10)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     let mut ids: Vec<_> = first
         .items
         .iter()
@@ -64,8 +65,9 @@ async fn listing(cx: &mut Cx<'_>) {
         names.windows(2).all(|w| w[0] <= w[1]),
         "list: sorted by name",
     );
-    let kids =
-        cx.g.list(
+    let kids = cx
+        .rec()
+        .list(
             &GroupQuery {
                 parent: ParentFilter::ChildrenOf(p.id),
                 ..q.clone()
@@ -80,8 +82,9 @@ async fn listing(cx: &mut Cx<'_>) {
         kids.len() == 2,
         "list: ChildrenOf lists the direct children (all modes)",
     );
-    let roots =
-        cx.g.list(
+    let roots = cx
+        .rec()
+        .list(
             &GroupQuery {
                 parent: ParentFilter::Roots,
                 ..q.clone()
@@ -97,24 +100,26 @@ async fn listing(cx: &mut Cx<'_>) {
         "list: Roots has no group with a parent",
     );
     cx.ensure(
-        cx.g.list(
-            &GroupQuery {
-                parent: ParentFilter::ChildrenOf(object_id(8_888_890)),
-                ..q.clone()
-            },
-            None,
-            10,
-        )
-        .await
-        .is_err(),
+        cx.rec()
+            .list(
+                &GroupQuery {
+                    parent: ParentFilter::ChildrenOf(object_id(8_888_890)),
+                    ..q.clone()
+                },
+                None,
+                10,
+            )
+            .await
+            .is_err(),
         "list: ChildrenOf of an unknown group is an error",
     );
     let Some(who) = cx.person(Kind::Human).await else {
         return;
     };
     cx.member(c.id, &who).await;
-    let mine =
-        cx.g.list(
+    let mine = cx
+        .rec()
+        .list(
             &GroupQuery {
                 member: Some(who),
                 ..q.clone()
@@ -129,11 +134,12 @@ async fn listing(cx: &mut Cx<'_>) {
         mine.len() == 1 && mine[0].id == c.id,
         "list: the member filter keeps groups the person is a direct member of",
     );
-    let row =
-        cx.g.list(&q, None, 10)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let row = cx
+        .rec()
+        .list(&q, None, 10)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     let top = row.iter().find(|s| s.id == p.id);
     cx.ensure(
         top.is_some_and(|s| s.children == 2 && s.parents == 0),

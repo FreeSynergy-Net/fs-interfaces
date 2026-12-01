@@ -2,9 +2,10 @@
 
 use fs_group_directory::groups::MemberFilter;
 use fs_group_directory::groups::{
-    Error, GroupDraft, GroupMembers, GroupQuery, Groups, Mirroring, NestingMode, ParentFilter,
-    Unreachable, Visibility,
+    Error, GroupDraft, GroupMembers, GroupQuery, Mirroring, NestingMode, ParentFilter, Unreachable,
+    Visibility,
 };
+use fs_group_directory::groups::{GroupMemberships, GroupNestings, GroupRecords, GroupRights};
 use fs_group_directory::{
     FailingGroups, Op, SlowGroups, forbidden, group_ref, sample, unavailable,
 };

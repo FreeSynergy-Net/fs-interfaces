@@ -33,11 +33,12 @@ async fn create(cx: &mut Cx<'_>) {
         "create: name and revision are set",
     );
     cx.ensure(
-        cx.g.get(g.id).await.ok().flatten().as_ref() == Some(&g),
+        cx.rec().get(g.id).await.ok().flatten().as_ref() == Some(&g),
         "create: get returns what create returned",
     );
     cx.ensure(
-        cx.g.get_by_reference(&g.reference)
+        cx.rec()
+            .get_by_reference(&g.reference)
             .await
             .ok()
             .flatten()
@@ -46,16 +47,18 @@ async fn create(cx: &mut Cx<'_>) {
         "create: get_by_reference finds it",
     );
     cx.ensure(
-        cx.g.my_rights(g.id)
+        cx.rig()
+            .my_rights(g.id)
             .await
             .is_ok_and(|r| r.contains(&Right::Manage)),
         "create: the asker gets Manage",
     );
-    let h =
-        cx.g.history(g.id, None, 10)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let h = cx
+        .log()
+        .history(g.id, None, 10)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     cx.ensure(
         h.first().is_some_and(|e| e.kind == HistoryKind::Created),
         "create: the history starts with Created",
@@ -63,17 +66,21 @@ async fn create(cx: &mut Cx<'_>) {
     let mut d = cx.draft("bad");
     d.name = String::from("  ");
     cx.ensure(
-        invalid(err(&cx.g.create(d).await), Field::Name, &ProblemKind::Empty),
+        invalid(
+            err(&cx.rec().create(d).await),
+            Field::Name,
+            &ProblemKind::Empty,
+        ),
         "create: an empty name is Invalid(Name, Empty)",
     );
     let mut d = cx.draft("bad");
     d.name = "x".repeat(2000);
-    cx.ensure(matches!(err(&cx.g.create(d).await), Some(Error::Invalid(p)) if p.iter().any(|x| matches!(x.problem, ProblemKind::TooLong { .. }))), "create: a too long name is Invalid(TooLong)");
+    cx.ensure(matches!(err(&cx.rec().create(d).await), Some(Error::Invalid(p)) if p.iter().any(|x| matches!(x.problem, ProblemKind::TooLong { .. }))), "create: a too long name is Invalid(TooLong)");
     let mut d = cx.draft("bad");
     (d.sensitive, d.mirror) = (true, true);
     cx.ensure(
         invalid(
-            err(&cx.g.create(d).await),
+            err(&cx.rec().create(d).await),
             Field::Mirror,
             &ProblemKind::SensitiveNotMirrored,
         ),
@@ -84,37 +91,43 @@ async fn create(cx: &mut Cx<'_>) {
 async fn read(cx: &mut Cx<'_>) {
     let none = object_id(8_888_888);
     cx.ensure(
-        matches!(cx.g.get(none).await, Ok(None)),
+        matches!(cx.rec().get(none).await, Ok(None)),
         "get: an unknown id is None",
     );
     cx.ensure(
-        matches!(cx.g.get_by_reference(&reference_of(none)).await, Ok(None)),
+        matches!(
+            cx.rec().get_by_reference(&reference_of(none)).await,
+            Ok(None)
+        ),
         "get_by_reference: an unknown reference is None",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.members(none, MemberFilter::Current, None, 5).await),
+            err(&cx.mem().members(none, MemberFilter::Current, None, 5).await),
             Some(Error::NotFound(_))
         ),
         "members: an unknown group is NotFound",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.update(none, Revision(1), GroupPatch::default()).await),
+            err(&cx
+                .rec()
+                .update(none, Revision(1), GroupPatch::default())
+                .await),
             Some(Error::NotFound(_))
         ),
         "update: an unknown group is NotFound",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.delete(none, Revision(1)).await),
+            err(&cx.rec().delete(none, Revision(1)).await),
             Some(Error::NotFound(_))
         ),
         "delete: an unknown group is NotFound",
     );
     cx.ensure(
         matches!(
-            err(&cx.g.nestings(none, NestingSide::AsChild).await),
+            err(&cx.nest().nestings(none, NestingSide::AsChild).await),
             Some(Error::NotFound(_))
         ),
         "nestings: an unknown group is NotFound",
@@ -130,7 +143,7 @@ async fn update(cx: &mut Cx<'_>) {
         kind: Some(Some("Team".to_owned())),
         ..GroupPatch::default()
     };
-    let Ok(new) = cx.g.update(g.id, g.revision, patch).await else {
+    let Ok(new) = cx.rec().update(g.id, g.revision, patch).await else {
         cx.ensure(false, "update: the owner may update");
         return;
     };
@@ -140,8 +153,9 @@ async fn update(cx: &mut Cx<'_>) {
             && new.revision > g.revision,
         "update: fields change, the revision rises",
     );
-    let stale =
-        cx.g.update(
+    let stale = cx
+        .rec()
+        .update(
             g.id,
             g.revision,
             GroupPatch {
@@ -154,8 +168,9 @@ async fn update(cx: &mut Cx<'_>) {
         matches!(err(&stale), Some(Error::Changed { current }) if *current == new.revision),
         "update: an old revision is Changed with the current one",
     );
-    let clear =
-        cx.g.update(
+    let clear = cx
+        .rec()
+        .update(
             g.id,
             new.revision,
             GroupPatch {
@@ -169,8 +184,9 @@ async fn update(cx: &mut Cx<'_>) {
         "update: Some(None) clears an optional field",
     );
     let rev = cx.rev(g.id).await;
-    let bad =
-        cx.g.update(
+    let bad = cx
+        .rec()
+        .update(
             g.id,
             rev,
             GroupPatch {
@@ -183,8 +199,9 @@ async fn update(cx: &mut Cx<'_>) {
         invalid(err(&bad), Field::Name, &ProblemKind::Empty),
         "update: an empty name is Invalid",
     );
-    let bad =
-        cx.g.update(
+    let bad = cx
+        .rec()
+        .update(
             g.id,
             rev,
             GroupPatch {
@@ -198,11 +215,12 @@ async fn update(cx: &mut Cx<'_>) {
         matches!(err(&bad), Some(Error::Invalid(_))),
         "update: sensitive with mirror is Invalid",
     );
-    let h =
-        cx.g.history(g.id, None, 50)
-            .await
-            .map(|p| p.items)
-            .unwrap_or_default();
+    let h = cx
+        .log()
+        .history(g.id, None, 50)
+        .await
+        .map(|p| p.items)
+        .unwrap_or_default();
     cx.ensure(
         h.iter()
             .any(|e| matches!(e.kind, HistoryKind::Updated { .. })),
@@ -212,8 +230,9 @@ async fn update(cx: &mut Cx<'_>) {
         && cx.act(&other).await
     {
         let rev = cx.rev(g.id).await;
-        let r =
-            cx.g.update(
+        let r = cx
+            .rec()
+            .update(
                 g.id,
                 rev,
                 GroupPatch {
@@ -234,7 +253,7 @@ async fn update(cx: &mut Cx<'_>) {
         );
         cx.ensure(
             matches!(
-                err(&cx.g.delete(g.id, rev).await),
+                err(&cx.rec().delete(g.id, rev).await),
                 Some(Error::Forbidden {
                     right: Right::Manage,
                     ..
@@ -243,7 +262,7 @@ async fn update(cx: &mut Cx<'_>) {
             "delete: without Manage it is Forbidden(Manage)",
         );
         cx.ensure(
-            cx.g.get(g.id).await.is_ok_and(|x| x.is_some()),
+            cx.rec().get(g.id).await.is_ok_and(|x| x.is_some()),
             "get: everyone may read name and kind",
         );
         cx.act_me().await;
