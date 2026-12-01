@@ -228,7 +228,7 @@ dependencies = [
 [[package]]
 name = "capnp-compiler"
 version = "0.2.3"
-source = "git+https://github.com/FreeSynergy/fs-capnpc?rev=f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f#f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f"
+source = "git+https://github.com/FreeSynergy-Net/fs-capnpc?rev=f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f#f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f"
 dependencies = [
  "capnp",
 ]
@@ -532,6 +532,8 @@ dependencies = [
 [[package]]
 name = "fs-jscalendar"
 version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "7c6a746471d66ac72b6771b0c727e0698b56740732652fb7ae5cc4bd7ad87ca7"
 dependencies = [
  "calcard-next",
  "chrono",
