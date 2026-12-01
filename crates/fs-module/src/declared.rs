@@ -45,10 +45,28 @@ pub struct Choice {
     pub label: String,
 }
 
+impl Param {
+    /// A parameter with a name; optional, no art, nothing else declared.
+    pub fn new(name: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            ..Self::default()
+        }
+    }
+
+    /// The same parameter, filled by the host from the scope `scope` (see [`Param::context`]).
+    #[must_use]
+    pub fn with_context(mut self, scope: impl Into<String>) -> Self {
+        self.context = Some(scope.into());
+        self
+    }
+}
+
 /// One parameter of a command; `required` must be given.
 ///
-/// Pattern: Value Object – one declared field of a command; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `label`, `hint`, `default`, `repeats` and `order` are optional and only appended; build a literal with `..Default::default()`.
+/// Pattern: Value Object (+ Tolerant Reader in the reader) – one declared field of a command; `context` names the scope the host fills the value from, nearest standard HL7 FHIR SDC `launchContext` + `initialExpression` + `questionnaire-hidden`, deviation: a fixed expression ("the chosen record of this scope") instead of FHIRPath, and "hidden" follows from "filled" instead of being declared; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `label`, `hint`, `default`, `repeats` and `order` are optional and only appended; from outside the crate build it with `new(..)` and set the fields (the struct is `#[non_exhaustive]`, so a new field is never a break).
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct Param {
     /// The field name.
     pub name: String,
@@ -74,12 +92,15 @@ pub struct Param {
     pub repeats: bool,
     /// The place of the field (`order`, the channel of `fields-in-groups@1.0.0`); `None` = not declared, then the order of `params` counts. A number, not a whole number: `forms.txt` says the place is never an integer (so a field can be put between two others); `3` and `1.5` both read.
     pub order: Option<f64>,
+    /// The scope the host fills the value from (`context`): the name of a scope that a source of the same module carries (`"boards"`, `"calendars"`), the same word as the key in the host's page scope. When the host has the chosen record of that scope, it puts its key here and does not show the field; without a choice (or an unknown word) the field stays visible and `required` counts as declared. The module always checks the value itself (existence, rights); hidden is never a security border. `None` = not declared.
+    pub context: Option<String>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).
 ///
-/// Pattern: Value Object (+ Tolerant Reader in the reader; deviation: `question` holds a message with one variable, `$name`, which the host fills when it asks) – what a module says about one command (key, on what, fields, title, question, access, revert, alternatives). The fields after `params` are optional and only appended; build a literal with `..Default::default()`.
+/// Pattern: Value Object (+ Tolerant Reader in the reader; deviation: `question` holds a message with one variable, `$name`, which the host fills when it asks) – what a module says about one command (key, on what, fields, title, question, access, revert, alternatives). The fields after `params` are optional and only appended; from outside the crate build it with `new(..)` and set the fields (the struct is `#[non_exhaustive]`, so a new field is never a break).
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct DeclaredCommand {
     /// The contract key.
     pub key: String,
@@ -97,6 +118,17 @@ pub struct DeclaredCommand {
     pub question: Option<String>,
     /// Alternatives among the parameters (`"one_of"`: `[["record","id"]]`): from each inner list at least one name must be given. Those names are then not counted as required one by one. Empty = none.
     pub one_of: Vec<Vec<String>>,
+}
+
+impl DeclaredCommand {
+    /// A command with a key and a kind and nothing else declared.
+    pub fn new(key: impl Into<String>, kind: CommandKind) -> Self {
+        Self {
+            key: key.into(),
+            kind,
+            ..Self::default()
+        }
+    }
 }
 
 /// What a command does to the data, as `commands.json` writes it (`"access"`).

@@ -20,7 +20,7 @@
       "capability": "task.create", "call": "Items.create", "access": "write",
       "params": [
         { "path": "title", "type": "text", "required": true },
-        { "path": "board", "type": "text" },
+        { "path": "board", "type": "text", "context": "boards" },
         { "path": "column", "type": "text", "required": true },
         { "path": "after", "type": "reference" },
         { "path": "before", "type": "reference" }

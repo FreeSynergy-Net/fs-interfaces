@@ -1,7 +1,7 @@
 # Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
 # (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
 # (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
-# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-events and fs-group-directory; the other three have 0.4.1 as baseline). Runs on every tag, on every unreviewed/* push and by hand.
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-events and fs-group-directory; the other three have 0.4.1 as baseline, so the fs-module break is seen here). Runs on every tag, on every unreviewed/* push and by hand.
 name: semver
 on:
   push:
@@ -19,31 +19,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@abba487203151a32d186c2295720991d52876b5b
         with:
           cache-key: semver
       - name: semver fs-person-directory
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
         with:
           package: fs-person-directory
-          version: "0.4.2"
+          version: "0.5.0"
       - name: semver fs-interfaces
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
         with:
           package: fs-interfaces
-          version: "0.4.2"
+          version: "0.5.0"
       - name: semver fs-module
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
         with:
           package: fs-module
-          version: "0.4.2"
+          version: "0.5.0"
       - name: semver fs-events
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
         with:
           package: fs-events
-          version: "0.4.2"
+          version: "0.5.0"
       - name: semver fs-group-directory
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
         with:
           package: fs-group-directory
-          version: "0.4.2"
+          version: "0.5.0"
