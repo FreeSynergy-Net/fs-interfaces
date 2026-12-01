@@ -42,3 +42,8 @@ jobs:
         with:
           package: fs-events
           version: "0.4.1"
+      - name: semver fs-group-directory
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-group-directory
+          version: "0.4.1"

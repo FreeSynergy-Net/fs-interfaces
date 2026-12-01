@@ -7,6 +7,7 @@ use super::fixture::Kind;
 use super::rules_addon::{formal, other};
 use super::rules_owner::{owned, owner_of};
 use crate::groups::GroupGovernance;
+use crate::groups::MemberFilter;
 use crate::groups::{NestingSide, Right};
 
 pub(super) async fn rules(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
@@ -97,7 +98,10 @@ async fn snapshot(
             .into_iter()
             .map(|e| e.person)
             .collect(),
-        cx.g.members(g, None, 100).await.map(|m| m.items.len()).ok(),
+        cx.g.members(g, MemberFilter::Current, None, 100)
+            .await
+            .map(|m| m.items.len())
+            .ok(),
         cx.g.may_do(g, p, Right::Manage)
             .await
             .map(|d| d.allowed)

@@ -168,7 +168,7 @@ pub enum RunOutcome {
     Failed,
 }
 
-/// Bericht eines Laufs (in fs-groups gespeichert, Tabellen `groups_mirror_*`).
+/// Bericht eines Laufs (in fs-groups gespeichert, Tabellen `group_mirror_*`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MirrorReport {
     pub directory: DirectoryId,

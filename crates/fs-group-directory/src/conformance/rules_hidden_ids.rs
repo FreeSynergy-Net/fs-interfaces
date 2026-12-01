@@ -4,6 +4,7 @@
 
 use super::cx::Cx;
 use super::rules_hidden::{Hid, is_not_found, query};
+use crate::groups::MemberFilter;
 use crate::groups::shared::{PersonArt, Revision, Utc};
 use crate::groups::{
     GroupPatch, GroupQuery, NestingMode, NestingSide, ParentFilter, RequestSide, Right,
@@ -220,7 +221,10 @@ async fn by_id(cx: &mut Cx<'_>, h: &Hid, name: &str) {
         ),
         ("ancestors", is_not_found(&cx.g.ancestors(g).await)),
         ("descendants", is_not_found(&cx.g.descendants(g).await)),
-        ("members", is_not_found(&cx.g.members(g, None, 5).await)),
+        (
+            "members",
+            is_not_found(&cx.g.members(g, MemberFilter::Current, None, 5).await),
+        ),
         (
             "effective_members",
             is_not_found(&cx.g.effective_members(g, None, 5).await),

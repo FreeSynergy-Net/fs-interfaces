@@ -4,6 +4,7 @@
 
 use super::cx::{Cx, err};
 use super::fixture::Kind;
+use crate::groups::MemberFilter;
 use crate::groups::{Error, NestingMode, Right};
 use crate::ids::group_ref;
 
@@ -95,14 +96,14 @@ async fn paging(cx: &mut Cx<'_>) {
         };
         cx.member(a.id, &p).await;
     }
-    let first = cx.g.members(a.id, None, 2).await;
+    let first = cx.g.members(a.id, MemberFilter::Current, None, 2).await;
     let Ok(first) = first else { return };
     cx.ensure(
         first.items.len() == 2 && first.next.is_some(),
         "members: a page of 2 has a next",
     );
     let rest =
-        cx.g.members(a.id, first.next.as_ref(), 5)
+        cx.g.members(a.id, MemberFilter::Current, first.next.as_ref(), 5)
             .await
             .map(|p| p.items)
             .unwrap_or_default();

@@ -7,6 +7,7 @@
 use super::cx::{Cx, err};
 use super::fixture::Kind;
 use super::rules_owner::{owned, owner_of};
+use crate::groups::MemberFilter;
 use crate::groups::shared::{ObjectId, PersonRef};
 use crate::groups::{Error, GroupGovernance, NestingMode, Right, role_manager};
 
@@ -125,7 +126,7 @@ async fn handed_over_and_left(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "transfer_ownership: after handing over her own rights hold no Manage",
     );
     let rows =
-        cx.g.members(g.id, None, 100)
+        cx.g.members(g.id, MemberFilter::Current, None, 100)
             .await
             .map(|p| p.items)
             .unwrap_or_default();

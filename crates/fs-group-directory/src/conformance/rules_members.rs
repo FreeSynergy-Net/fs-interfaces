@@ -4,6 +4,7 @@
 
 use super::cx::{Cx, err};
 use super::fixture::Kind;
+use crate::groups::MemberFilter;
 use crate::groups::shared::Revision;
 use crate::groups::{Error, Field, InForce, Right, Visibility};
 use crate::ids::{group_ref, person};
@@ -14,6 +15,7 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
     visibility(cx).await;
     super::rules_invites::rules(cx).await;
     super::rules_leaving::rules(cx).await;
+    super::rules_until::rules(cx).await;
 }
 
 async fn members(cx: &mut Cx<'_>) {
@@ -53,7 +55,7 @@ async fn members(cx: &mut Cx<'_>) {
         "add_member: a person people do not know is NotFound",
     );
     cx.ensure(
-        cx.g.members(g.id, None, 10)
+        cx.g.members(g.id, MemberFilter::Current, None, 10)
             .await
             .is_ok_and(|v| v.items.len() == 2),
         "members: the direct members (the owner and the member)",
@@ -145,11 +147,13 @@ async fn visibility(cx: &mut Cx<'_>) {
         };
         cx.member(g.id, &m).await;
         cx.ensure(
-            cx.g.members(g.id, None, 5).await.is_ok(),
+            cx.g.members(g.id, MemberFilter::Current, None, 5)
+                .await
+                .is_ok(),
             "visibility: the manager reads the list",
         );
         if cx.act(&other).await {
-            let r = cx.g.members(g.id, None, 5).await;
+            let r = cx.g.members(g.id, MemberFilter::Current, None, 5).await;
             cx.ensure(
                 matches!(
                     err(&r),
@@ -188,7 +192,9 @@ async fn visibility(cx: &mut Cx<'_>) {
         }
         if vis == Visibility::Members && cx.act(&m).await {
             cx.ensure(
-                cx.g.members(g.id, None, 5).await.is_ok(),
+                cx.g.members(g.id, MemberFilter::Current, None, 5)
+                    .await
+                    .is_ok(),
                 "visibility: a member reads the list of Members",
             );
         }

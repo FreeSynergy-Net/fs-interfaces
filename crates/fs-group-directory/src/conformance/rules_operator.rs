@@ -7,6 +7,7 @@ use super::cx::{Cx, err};
 use super::fixture::Kind;
 use super::rules_operator_local::{listed, rules as local_rules};
 use super::rules_owner::owned;
+use crate::groups::MemberFilter;
 use crate::groups::shared::{ObjectId, PersonArt, PersonRef};
 use crate::groups::{Error, GroupGovernance, Right, Scope, role_operator};
 
@@ -148,7 +149,10 @@ pub(crate) async fn rules(cx: &mut Cx<'_>) {
         "my_rights: nobody holds Manage at the group Betreiber",
     );
     // the operator herself cannot leave or change her role over the contract
-    let rows = cx.g.members(og, None, 100).await.map(|p| p.items);
+    let rows =
+        cx.g.members(og, MemberFilter::Current, None, 100)
+            .await
+            .map(|p| p.items);
     let hers = rows
         .as_ref()
         .ok()

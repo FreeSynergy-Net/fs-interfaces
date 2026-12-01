@@ -8,9 +8,9 @@ use crate::groups::{
     Change, Decision, Deleted, DirectoryId, EffectiveGroup, EffectiveMember, FindingId, Grant,
     Group, GroupCard, GroupDirectory, GroupDraft, GroupMembers, GroupMirrorState, GroupPatch,
     GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
-    InvitationOutcome, Membership, MirrorError, MirrorPlan, MirrorReport, MirrorStatus,
-    MirrorTicket, Mirroring, NestOutcome, Nesting, NestingEffect, NestingMode, NestingRequest,
-    NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef,
+    InvitationOutcome, MemberFilter, Membership, MirrorError, MirrorPlan, MirrorReport,
+    MirrorStatus, MirrorTicket, Mirroring, NestOutcome, Nesting, NestingEffect, NestingMode,
+    NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef,
 };
 use crate::state::State;
 use async_trait::async_trait;
@@ -105,10 +105,11 @@ impl Groups for FakeGroups {
     async fn members(
         &self,
         group: ObjectId,
+        filter: MemberFilter,
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<Membership>> {
-        self.lock().members(group, after, size)
+        self.lock().members(group, filter, after, size)
     }
     async fn effective_members(
         &self,

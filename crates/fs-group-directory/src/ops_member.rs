@@ -3,10 +3,10 @@
 //! Pattern: Repository query and Command handlers (the AI kind rule is checked on every way a member gets in).
 
 use crate::access::Eff;
-use crate::groups::shared::{ObjectId, Page, PersonArt, PersonRef, Place, Revision, TypeProblem};
+use crate::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
 use crate::groups::{
-    ChangeKind, EffectiveGroup, EffectiveMember, Error, Field, FieldProblem, Group, HistoryKind,
-    InForce, Inherited, Membership, Missing, ProblemKind, Result, Right, RoleRef,
+    ChangeKind, EffectiveGroup, EffectiveMember, Error, Group, HistoryKind, InForce, Inherited,
+    MemberFilter, Membership, Missing, Result, Right, RoleRef,
 };
 use crate::ids::key;
 use crate::paging::page;
@@ -37,6 +37,7 @@ impl State {
     pub(crate) fn members(
         &self,
         group: ObjectId,
+        filter: MemberFilter,
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<Membership>> {
@@ -44,7 +45,8 @@ impl State {
         let items = self
             .members
             .iter()
-            .filter(|m| m.group == group)
+            .chain(self.former.iter())
+            .filter(|m| m.group == group && filter.matches(m))
             .map(|m| {
                 (
                     format!("{:020}{}", m.since.millis(), crate::ops_group::key_of(m.id)),
@@ -93,56 +95,6 @@ impl State {
         Ok(page(items, after, size))
     }
 
-    /// A group or an organisation is never a person.
-    pub(crate) fn check_art(p: &PersonRef) -> Result<()> {
-        if matches!(p.art, PersonArt::Group | PersonArt::Organization) {
-            return Err(Error::WrongArt {
-                field: Field::Person,
-                got: p.art,
-            });
-        }
-        Ok(())
-    }
-
-    /// The person must be a person or profile and known to people.
-    pub(crate) fn check_person(&self, p: &PersonRef) -> Result<()> {
-        Self::check_art(p)?;
-        if self.people.knows(p) {
-            Ok(())
-        } else {
-            Err(Error::NotFound(Missing::Person(p.id.clone())))
-        }
-    }
-
-    /// The AI kind rule for a new member (or invitee) and the admin-role rule for the role.
-    pub(crate) fn check_kind(
-        &self,
-        g: &Group,
-        p: &PersonRef,
-        role: Option<&RoleRef>,
-    ) -> Result<()> {
-        let status = self.people.status(p);
-        // An AI account is never a member (no AI groups, ADR 0091): `AiNotMember` names the refusal.
-        if status == Some(true) {
-            return Err(Error::AiNotMember { group: g.id });
-        }
-        if let Some(role) = role {
-            let info = self
-                .people
-                .role_info(role)
-                .ok_or(Error::Invalid(vec![FieldProblem {
-                    field: Field::Role,
-                    problem: ProblemKind::BadReference(TypeProblem::NotInList),
-                }]))?;
-            match status {
-                Some(true) if info.admin => return Err(Error::AgentNotAdmin),
-                None if info.admin => return Err(Error::AiStatusUnknown),
-                _ => {}
-            }
-        }
-        Ok(())
-    }
-
     pub(crate) fn add_member(
         &mut self,
         group: ObjectId,
@@ -182,6 +134,7 @@ impl State {
             person: person.clone(),
             role: role.cloned(),
             since: now,
+            until: None,
             added_by: by.clone(),
             from_invitation: from,
             in_force: InForce::Yes,
@@ -264,8 +217,14 @@ impl State {
         {
             return Err(Error::LastManager);
         }
-        self.tick();
+        let now = self.tick();
+        // Leaving keeps the row: it moves to the former members with `until` set.
         self.members.retain(|x| x.id != id);
+        self.former.push(Membership {
+            until: Some(now),
+            revision: Revision(m.revision.0 + 1),
+            ..m.clone()
+        });
         self.log(m.group, HistoryKind::MemberRemoved { person: m.person });
         self.change(ChangeKind::Membership { group: m.group });
         Ok(())

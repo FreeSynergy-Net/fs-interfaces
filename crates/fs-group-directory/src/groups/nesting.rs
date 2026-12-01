@@ -1,5 +1,5 @@
 //! Verschachtelung: Kante mit Richtung und Modus, Anfrage mit Zustimmung, Herkunft wirksamer Mitglieder
-//! (Tabellen `groups_nesting`, `groups_nesting_request`, PLAN.md §3).
+//! (Tabellen `group_nesting`, `group_nesting_request`, PLAN.md §3).
 //!
 //! Pattern: Value Object (Kante, Anfrage, Herkunft) + State (Lebenslauf einer Anfrage) + Specification (die
 //! Regel der wirksamen Mitgliedschaft steht hier, jeder Anbieter rechnet sie gleich; Konformitätstest).

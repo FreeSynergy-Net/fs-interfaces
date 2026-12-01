@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 async-trait = "0.1"
 # The people of the sample are the people of the directory sample (one source of names): reference by IRI, name from there.
-fs-person-directory = { path = "../fs-person-directory", version = "0.4.1", registry = "freesynergy" }
+fs-person-directory = { path = "../fs-person-directory", version = "0.4.2", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 chrono-tz = "0.10"
 # The shared types of the contract: fs-jscalendar main 99432936d6b1f546311cdb9438df3d9814f5e680 and fs-types ddd9e136 are the same pins as the rest of this workspace, so the lock holds ONE fs-types.

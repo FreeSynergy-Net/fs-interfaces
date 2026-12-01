@@ -4,6 +4,7 @@
 
 use super::cx::{Cx, err};
 use super::fixture::Kind;
+use crate::groups::MemberFilter;
 use crate::groups::shared::Revision;
 use crate::groups::{Error, Field, GroupPatch, HistoryKind, NestingSide, ProblemKind, Right};
 use crate::ids::{object_id, reference_of};
@@ -92,7 +93,7 @@ async fn read(cx: &mut Cx<'_>) {
     );
     cx.ensure(
         matches!(
-            err(&cx.g.members(none, None, 5).await),
+            err(&cx.g.members(none, MemberFilter::Current, None, 5).await),
             Some(Error::NotFound(_))
         ),
         "members: an unknown group is NotFound",

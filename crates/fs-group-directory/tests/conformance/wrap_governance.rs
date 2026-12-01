@@ -8,7 +8,7 @@ use fs_group_directory::groups::{
     Addon, AddonKind, Error, GroupGovernance, Intervention, Level, LocalOperator, OperatorList,
     Result, Scope, ScopeGrant,
 };
-use fs_group_directory::groups::{Groups, InForce, Membership, NestOutcome};
+use fs_group_directory::groups::{Groups, Membership, NestOutcome};
 use std::sync::Arc;
 
 /// The rule that is broken.
@@ -73,17 +73,15 @@ impl GroupGovernance for WrapGov {
     async fn demote_owner(&self, m: ObjectId, rev: Revision) -> Result<Membership> {
         let r = self.0.demote_owner(m, rev).await;
         if self.1 == GovMutant::LastOwnerGoes && is(&r, |e| matches!(e, Error::LastOwner { .. })) {
-            return Ok(Membership {
-                id: m,
-                revision: rev,
-                group: m,
-                person: self.0.asker(),
-                role: None,
-                since: Utc::from_millis(0),
-                added_by: self.0.asker(),
-                from_invitation: None,
-                in_force: InForce::Yes,
-            });
+            let asker = self.0.asker();
+            return Ok(Membership::new(
+                m,
+                rev,
+                m,
+                asker.clone(),
+                Utc::from_millis(0),
+                asker,
+            ));
         }
         r
     }

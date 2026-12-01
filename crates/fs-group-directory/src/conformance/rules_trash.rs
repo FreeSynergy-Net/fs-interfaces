@@ -4,6 +4,7 @@
 
 use super::cx::{Cx, err};
 use super::fixture::Kind;
+use crate::groups::MemberFilter;
 use crate::groups::shared::Revision;
 use crate::groups::{
     Error, GroupQuery, HistoryKind, NestingMode, NestingSide, ParentFilter, Right,
@@ -80,7 +81,7 @@ async fn trash(cx: &mut Cx<'_>) {
     );
     cx.ensure(
         matches!(
-            err(&cx.g.members(g.id, None, 5).await),
+            err(&cx.g.members(g.id, MemberFilter::Current, None, 5).await),
             Some(Error::NotFound(_))
         ),
         "delete: members of a deleted group is NotFound",
@@ -88,7 +89,7 @@ async fn trash(cx: &mut Cx<'_>) {
     let back = cx.g.restore(g.id).await;
     cx.ensure(back.is_ok(), "restore: brings the group back");
     cx.ensure(
-        cx.g.members(g.id, None, 10)
+        cx.g.members(g.id, MemberFilter::Current, None, 10)
             .await
             .is_ok_and(|m| m.items.len() == 2),
         "restore: the memberships come back (the owner and the member)",

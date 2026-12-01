@@ -7,7 +7,7 @@ use crate::groups::shared::{ObjectId, Page, PersonRef, Place, Reference, Revisio
 use crate::groups::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Grant, Group, GroupDraft,
     GroupPatch, GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
-    InvitationOutcome, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
+    InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, ParentFilter, RequestAnswer, RequestSide, Result, Right, RoleRef,
 };
 use async_trait::async_trait;
@@ -111,9 +111,15 @@ impl<G: Gate> Groups for Decorated<G> {
         self.gate.pass(Op::Descendants, &[id])?;
         self.inner.descendants(id).await
     }
-    async fn members(&self, g: ObjectId, a: Option<&Place>, n: usize) -> Result<Page<Membership>> {
+    async fn members(
+        &self,
+        g: ObjectId,
+        f: MemberFilter,
+        a: Option<&Place>,
+        n: usize,
+    ) -> Result<Page<Membership>> {
         self.gate.pass(Op::Members, &[g])?;
-        self.inner.members(g, a, n).await
+        self.inner.members(g, f, a, n).await
     }
     async fn effective_members(
         &self,
