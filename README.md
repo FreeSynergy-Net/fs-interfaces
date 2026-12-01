@@ -10,7 +10,7 @@ What is different here: an interface is a target, not something that grows. It i
 
 Latest tag: `v0.1.1` (0.2.0 and 0.3.0 were never tagged). The next version is `0.4.0`: the first one in the registry `freesynergy` (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module` and `fs-person-directory`).
 
-- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy/fs-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
+- The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
 - The Rust code generated from them is committed, so a normal build needs no schema compiler.
 - A shared provider rule: `Unsupported` and `Capabilities` for "what can you do?" and "this is not possible".
@@ -26,14 +26,14 @@ Latest tag: `v0.1.1` (0.2.0 and 0.3.0 were never tagged). The next version is `0
 
 ## Part of FreeSynergy
 
-Interfaces is the common language of the programs. FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>. Start with the [manifesto](https://freesynergy.github.io/fs-documentation/manifesto/) if you want to know why we do this.
+Interfaces is the common language of the programs. FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy-Net/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>. Start with the [manifesto](https://freesynergy.github.io/fs-documentation/manifesto/) if you want to know why we do this.
 
 
 ## For developers
 
-- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy/fs-capnpc)), `fs-mcp`.
+- Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-capnpc)), `fs-mcp`.
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
-- Use it by git tag: `fs-interfaces = { git = "https://github.com/FreeSynergy/fs-interfaces", tag = "v0.0.1" }`.
+- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.4", registry = "freesynergy" }` (version 0.4.0 exists only after its tag).
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
 - Design and the full state table: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.
@@ -87,14 +87,14 @@ interface), ADR 0040 (pure-Rust Cap'n Proto compiler, generated code committed).
 | `layouts.capnp` | Frontend descriptions, overlays, conflicts, locks, exchange files (draft 0.1, since 0.0.28) | fs-forms | draft |
 | `bind.capnp` | Host side of binding a frontend description to a program: plan, place, choose, check (draft, since 0.0.28; reached from `Layouts.bind`) | fs-forms | draft |
 | `instance.capnp` | Single instance of a program window: `Instance.open(words)` (draft, since 0.0.30) | fs-starter | draft |
-| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `schema/forms.txt`, read by `fs_interfaces::forms`) | fs-forms | draft |
+| `formsource.capnp` | Form source: every module service serves it; the host checks it, fs-forms draws by the form (draft, since 0.0.31; the form catalog is `crates/fs-interfaces/data/forms.txt`, read by `fs_interfaces::forms`) | fs-forms | draft |
 
 Each schema file starts with a header naming status, owner and consumers.
 
 ### Use
 
 ```toml
-fs-interfaces = { git = "https://github.com/FreeSynergy/fs-interfaces", tag = "v0.0.1" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" } # available once 0.4.0 is tagged
 ```
 
 ```rust
@@ -124,7 +124,7 @@ cargo run -p regenerate
 cargo test -p fs-interfaces
 ```
 
-`regenerate` uses our own compiler [`capnp-compiler`](https://github.com/FreeSynergy/fs-capnpc) with `capnpc` 0.27. The test
+`regenerate` uses our own compiler [`capnp-compiler`](https://github.com/FreeSynergy-Net/fs-capnpc) with `capnpc` 0.27. The test
 `generated_matches_official` checks that the committed files are identical to what the official compiler
 (`capnpc-embedded` 0.2, capnp 1.4.0 as WASM) and our compiler produce.
 
