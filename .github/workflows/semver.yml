@@ -1,7 +1,7 @@
 # Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
 # (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
 # (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
-# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-events; the other three have 0.4.0 as baseline). Runs on every tag, on every unreviewed/* push and by hand.
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for fs-events and fs-group-directory; the other three have 0.4.1 as baseline). Runs on every tag, on every unreviewed/* push and by hand.
 name: semver
 on:
   push:
@@ -26,24 +26,24 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
         with:
           package: fs-person-directory
-          version: "0.4.1"
+          version: "0.4.2"
       - name: semver fs-interfaces
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
         with:
           package: fs-interfaces
-          version: "0.4.1"
+          version: "0.4.2"
       - name: semver fs-module
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
         with:
           package: fs-module
-          version: "0.4.1"
+          version: "0.4.2"
       - name: semver fs-events
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
         with:
           package: fs-events
-          version: "0.4.1"
+          version: "0.4.2"
       - name: semver fs-group-directory
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
         with:
           package: fs-group-directory
-          version: "0.4.1"
+          version: "0.4.2"
