@@ -1,6 +1,7 @@
 //! The example trees: a network built from below and a company built from above (invented names). What the fake says
 //! about them: shape, owners, moderators, who is a member of what in which direction, the Kanidm tree of both.
 
+use fs_group_directory::groups::MemberFilter;
 use fs_group_directory::groups::{
     GroupDraft, GroupGovernance, GroupQuery, Groups, Mirroring, NestingMode, ParentFilter, Right,
     Scope, Visibility,
@@ -14,12 +15,20 @@ async fn the_example_is_whole_and_marked_as_example_data() {
     let local = e.id("Ortsgruppe Eschenfeld").expect("local group");
     let g = e.groups.get(local).await.expect("get").expect("group");
     assert_eq!(g.description.as_deref(), Some("Beispieldaten"));
-    let members = e.groups.members(local, None, 1000).await.expect("members");
+    let members = e
+        .groups
+        .members(local, MemberFilter::Current, None, 1000)
+        .await
+        .expect("members");
     // 200 generated members plus the owner, the founder is gone.
     assert_eq!(members.items.len(), EXAMPLE_LOCAL_MEMBERS + 1);
     let small = example(5);
     let l = small.id("Ortsgruppe Eschenfeld").expect("group");
-    let m = small.groups.members(l, None, 1000).await.expect("members");
+    let m = small
+        .groups
+        .members(l, MemberFilter::Current, None, 1000)
+        .await
+        .expect("members");
     assert_eq!(m.items.len(), 6, "the count is a parameter");
 }
 
@@ -50,7 +59,11 @@ async fn moderators_are_a_role_template_without_authority() {
     assert!(t.term_months == 12 && !t.instructs && !t.admin);
     let role = e.role("Moderator").expect("template role");
     let local = e.id("Ortsgruppe Eschenfeld").expect("group");
-    let page = e.groups.members(local, None, 100).await.expect("members");
+    let page = e
+        .groups
+        .members(local, MemberFilter::Current, None, 100)
+        .await
+        .expect("members");
     let mods: Vec<_> = page
         .items
         .iter()

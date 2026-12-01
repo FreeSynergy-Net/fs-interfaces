@@ -7,12 +7,12 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [dependencies]
 async-trait = "0.1"
 # The first people of the sample are entries of the directory sample (one source of names): reference by IRI.
-fs-person-directory = { path = "../fs-person-directory" }
+fs-person-directory = { path = "../fs-person-directory", version = "0.4.1", registry = "freesynergy" }
 # Same fs-types tag as fs-interfaces and fs-person-directory.
 fs-types = { version = "0.1", registry = "freesynergy" }
 

@@ -26,8 +26,10 @@
 //! - Löschen einer Gruppe = Papierkorb mit Frist (`restorable_until`); `restore` holt die Gruppe samt
 //!   Mitgliedschaften, Einladungen, Rechten und Kanten zurück. Eine Gruppe mit Eigentümer löscht nur ein Eigentümer
 //!   (oder ein Eingriff).
-//! - Menschen sind `PersonRef` (ADR 0085), nie ein freier Name, nie eine E-Mail-Adresse. Mitglied ist nur ein echtes
-//!   Konto, nie ein `Profile`, nie ein KI-Konto (KI nur über den Bot-Platz, ADR 0091, 0095: keine KI-Gruppen).
+//! - Menschen sind `PersonRef` (ADR 0085), nie ein freier Name, nie eine E-Mail-Adresse. Mitglied ist ein Konto
+//!   oder ein aufgeschriebenes `Profile` (bis das Konto da ist, Entscheid 8e U1; an Kanidm gespiegelt werden nur
+//!   Konten), nie ein KI-Konto (KI nur über den Bot-Platz, ADR 0091, 0095: keine KI-Gruppen). Austritt löscht nicht:
+//!   `remove_member` setzt `until` (`MemberFilter`).
 //! - Eine Gruppe hat die Identität `urn:uuid:<UUIDv7>` (ADR 0027, 0085). Eigentümer eines Objekts ist eine Person
 //!   ODER eine Gruppe (`PersonRef` mit `art = Group`); `resolve_owner` löst es zu den Personen auf.
 //! - Eigentümer (ADR 0095): mehrere, Rolle `owner` (`role_owner`); die Rolle `owner` und die Rolle `manager` vergibt
@@ -53,7 +55,7 @@
 //! - Reihenfolge von `Vec`-Feldern ist nicht Vertrag, außer wo das Doc sie nennt. Ein fallengelassenes Future bricht
 //!   kein mehrschrittiges Schreiben ab (Kaskaden laufen zu Ende).
 //!
-//! Async (`async-trait`, ADR 0070). Speicherneutral: der Anbieter `LocalGroups` hält typisierte Tabellen `groups_*`
+//! Async (`async-trait`, ADR 0070). Speicherneutral: der Anbieter `LocalGroups` hält typisierte Tabellen `group_*`
 //! in fs-objects v5 (ADR 0086). Nicht im Vertrag: Folgen zwischen unabhängigen Gruppen, Import/Export (Grenz-Adapter),
 //! Gruppenschlüssel (MLS, ADR 0067).
 //!

@@ -46,6 +46,7 @@ mod ops_feed;
 mod ops_group;
 mod ops_invite;
 mod ops_member;
+mod ops_member_check;
 mod ops_nest;
 mod ops_operator;
 mod ops_owner;
@@ -61,7 +62,7 @@ mod sample;
 mod sample_activity;
 mod sample_data;
 mod state;
-mod validate;
+pub mod validate;
 
 pub use decorate::{Decorated, Gate, Op, Provider};
 pub use doubles::{Clock, FailGate, FailingGroups, SlowGate, SlowGroups, forbidden, unavailable};

@@ -5,7 +5,8 @@
 use crate::groups::shared::{ObjectId, Revision, Utc};
 use crate::groups::{ChangeKind, Deleted, Error, Group, HistoryKind, RequestState, Result, Right};
 use crate::ids::no_group;
-use crate::state::{Bag, State, TRASH_MS};
+use crate::state::{Bag, State};
+use crate::validate::TRASH_MS;
 
 impl State {
     pub(crate) fn delete(&mut self, id: ObjectId, expected: Revision) -> Result<Deleted> {
@@ -17,6 +18,7 @@ impl State {
         let until = Utc::from_millis(now.millis() + TRASH_MS);
         let bag = Bag {
             members: take(&mut self.members, |m| m.group == id),
+            former: take(&mut self.former, |m| m.group == id),
             invites: take(&mut self.invites, |i| i.group == id),
             grants: take(&mut self.grants, |g| g.group == id),
             edges: take(&mut self.edges, |e| e.child == id || e.parent == id),
@@ -82,6 +84,7 @@ impl State {
         let now = self.tick();
         self.bags.remove(&id);
         self.members.extend(bag.members);
+        self.former.extend(bag.former);
         self.invites.extend(bag.invites);
         self.grants.extend(bag.grants);
         if let Some(row) = self.groups.get_mut(&id) {

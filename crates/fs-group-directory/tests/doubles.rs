@@ -1,5 +1,6 @@
 //! `FailingGroups` and `SlowGroups`: the error, partly broken, disconnected and loading states of the frontends.
 
+use fs_group_directory::groups::MemberFilter;
 use fs_group_directory::groups::{
     Error, GroupDraft, GroupMembers, GroupQuery, Groups, Mirroring, NestingMode, ParentFilter,
     Unreachable, Visibility,
@@ -59,7 +60,11 @@ async fn a_failing_provider_can_break_one_group_and_leave_the_others() {
     );
     let f = FailingGroups::new(Arc::new(s.groups)).failing_group(events, unavailable());
     assert!(f.get(events).await.is_err());
-    assert!(f.members(events, None, 5).await.is_err());
+    assert!(
+        f.members(events, MemberFilter::Current, None, 5)
+            .await
+            .is_err()
+    );
     assert!(
         f.describe(&group_ref(events)).await.is_err(),
         "the narrow view names the group too"
@@ -71,7 +76,11 @@ async fn a_failing_provider_can_break_one_group_and_leave_the_others() {
         "a call that names the broken group among two"
     );
     assert!(f.get(outreach).await.is_ok());
-    assert!(f.members(outreach, None, 5).await.is_ok());
+    assert!(
+        f.members(outreach, MemberFilter::Current, None, 5)
+            .await
+            .is_ok()
+    );
     f.heal();
     assert!(f.get(events).await.is_ok());
 }

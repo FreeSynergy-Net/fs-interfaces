@@ -5,6 +5,7 @@
 use super::cx::{Cx, err};
 use super::fixture::Kind;
 use super::rules_owner::{owned, owned_from, owner_of};
+use crate::groups::MemberFilter;
 use crate::groups::shared::Revision;
 use crate::groups::{Error, NestOutcome, NestingMode, Visibility};
 use crate::groups::{GroupGovernance, role_owner};
@@ -59,11 +60,13 @@ async fn candidates(cx: &mut Cx<'_>, v: &dyn GroupGovernance) {
         "appoint_owner: a human who is not yet a member joins as owner",
     );
     cx.ensure(
-        cx.g.members(g.id, None, 100).await.is_ok_and(|p| {
-            p.items
-                .iter()
-                .any(|m| m.person == h && m.role == Some(role_owner()))
-        }),
+        cx.g.members(g.id, MemberFilter::Current, None, 100)
+            .await
+            .is_ok_and(|p| {
+                p.items
+                    .iter()
+                    .any(|m| m.person == h && m.role == Some(role_owner()))
+            }),
         "appoint_owner: the owner is a direct member (a person reference, nothing else)",
     );
 }

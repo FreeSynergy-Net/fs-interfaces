@@ -1,4 +1,4 @@
-//! Mitgliedschaften, Rollen, Einladungen (Tabellen `groups_membership`, `groups_invitation`, PLAN.md §3).
+//! Mitgliedschaften, Rollen, Einladungen (Tabellen `group_membership`, `group_invitation`, PLAN.md §3).
 //!
 //! Pattern: Value Object (Mitgliedschaft, Einladung) + State (Lebenslauf einer Einladung, eine Übergangsfunktion
 //! beim Anbieter).
@@ -26,8 +26,15 @@ pub enum InForce {
 }
 
 /// Direkte Mitgliedschaft (AS2 `Relationship` in `org:Membership`-Form). `person.art` ist `Person` oder
-/// `Profile`; eine Gruppe ist nie Mitglied (Verschachtelung über `request_nesting`).
+/// `Profile`: ein aufgeschriebenes Profil darf Mitglied sein, bis sein echtes Konto da ist (Entscheid 8e U1); an
+/// Kanidm gespiegelt werden nur Konten. Eine Gruppe als Mitglied (Freundeslisten, ohne Hierarchie) ist als Art
+/// (`PersonArt::Group`) vorgesehen, aber noch nicht umgesetzt: `add_member` lehnt sie mit `WrongArt` ab.
+/// Verschachtelung mit Vererbung läuft weiter über `request_nesting`.
+///
+/// Austritt löscht nichts: `remove_member` setzt `until`, die Zeile bleibt (`MemberFilter::Former`). Neue Felder
+/// kommen ohne Bruch dazu (`non_exhaustive`); gebaut wird mit `Membership::new`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Membership {
     pub id: ObjectId,
     pub revision: Revision,
@@ -36,6 +43,8 @@ pub struct Membership {
     /// `None` = einfaches Mitglied ohne besondere Rolle.
     pub role: Option<RoleRef>,
     pub since: Utc,
+    /// Austritt: `None` = aktuelles Mitglied, `Some(t)` = seit `t` ausgetreten (frühere Mitgliedschaft).
+    pub until: Option<Utc>,
     pub added_by: PersonRef,
     /// Gesetzt, wenn die Mitgliedschaft durch Annahme einer Einladung entstand.
     pub from_invitation: Option<ObjectId>,
@@ -102,4 +111,57 @@ pub enum InvitationOutcome {
     Joined(Membership),
     /// Abgelehnt: die Einladung im Zustand `Declined`.
     Declined(Invitation),
+}
+
+impl Membership {
+    /// Neue aktuelle Mitgliedschaft ohne Rolle und ohne Einladung; Rolle, `from_invitation` usw. setzt man danach
+    /// an den (öffentlichen) Feldern.
+    #[must_use]
+    pub fn new(
+        id: ObjectId,
+        revision: Revision,
+        group: ObjectId,
+        person: PersonRef,
+        since: Utc,
+        added_by: PersonRef,
+    ) -> Self {
+        Self {
+            id,
+            revision,
+            group,
+            person,
+            role: None,
+            since,
+            until: None,
+            added_by,
+            from_invitation: None,
+            in_force: InForce::Yes,
+        }
+    }
+}
+
+/// Welche Mitgliedschaften `members` liefert (Status wird aus `until` abgeleitet, nicht gespeichert).
+///
+/// Pattern: Specification – eine kleine Auswahlregel über `until`, in jedem Anbieter gleich.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum MemberFilter {
+    /// Nur aktuelle Mitglieder (`until` leer); die Voreinstellung.
+    #[default]
+    Current,
+    /// Nur frühere Mitglieder (ausgetreten, `until` gesetzt).
+    Former,
+    /// Aktuelle und frühere.
+    All,
+}
+
+impl MemberFilter {
+    /// Passt die Mitgliedschaft zum Filter?
+    #[must_use]
+    pub fn matches(self, m: &Membership) -> bool {
+        match self {
+            Self::Current => m.until.is_none(),
+            Self::Former => m.until.is_some(),
+            Self::All => true,
+        }
+    }
 }

@@ -1,16 +1,22 @@
 //! Input checks of group fields (`Error::Invalid` with the field and the problem).
 //!
 //! Pattern: Specification (small pure checks; the first problem of each field is reported).
+//!
+//! Public on purpose: a provider of the contract (`LocalGroups`) uses these very checks and the same trash period,
+//! it does not keep a copy (one source of the rules).
 
 use crate::groups::{Field, FieldProblem, ProblemKind};
 
 /// Longest name.
-pub(crate) const NAME_MAX: usize = 200;
+pub const NAME_MAX: usize = 200;
 /// Longest description.
-pub(crate) const TEXT_MAX: usize = 4000;
+pub const TEXT_MAX: usize = 4000;
+
+/// How long a deleted group stays restorable: 30 days (the trash period of the contract).
+pub const TRASH_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 
 /// A one-line text: not empty, short, no control characters.
-pub(crate) fn text(field: Field, value: &str, max: usize, out: &mut Vec<FieldProblem>) {
+pub fn text(field: Field, value: &str, max: usize, out: &mut Vec<FieldProblem>) {
     let problem = if value.trim().is_empty() {
         Some(ProblemKind::Empty)
     } else if value.chars().count() > max {
@@ -26,7 +32,7 @@ pub(crate) fn text(field: Field, value: &str, max: usize, out: &mut Vec<FieldPro
 }
 
 /// `mirror` with `sensitive` is refused.
-pub(crate) fn mirror(on: bool, sensitive: bool, out: &mut Vec<FieldProblem>) {
+pub fn mirror(on: bool, sensitive: bool, out: &mut Vec<FieldProblem>) {
     if on && sensitive {
         out.push(FieldProblem {
             field: Field::Mirror,
@@ -36,7 +42,7 @@ pub(crate) fn mirror(on: bool, sensitive: bool, out: &mut Vec<FieldProblem>) {
 }
 
 /// A name or kind that only the group of the operators carries is refused.
-pub(crate) fn reserved(field: Field, value: &str, out: &mut Vec<FieldProblem>) {
+pub fn reserved(field: Field, value: &str, out: &mut Vec<FieldProblem>) {
     if crate::groups::is_reserved_group_name(value) {
         out.push(FieldProblem {
             field,

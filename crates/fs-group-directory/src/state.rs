@@ -16,8 +16,6 @@ use crate::people::FakePeople;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-/// How long a deleted group stays restorable: 30 days.
-pub(crate) const TRASH_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 /// Every write takes one second on the fake's own clock.
 pub(crate) const STEP_MS: i64 = 1000;
 
@@ -35,6 +33,7 @@ pub(crate) struct Row {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Bag {
     pub members: Vec<Membership>,
+    pub former: Vec<Membership>,
     pub invites: Vec<Invitation>,
     pub grants: Vec<Grant>,
     pub edges: Vec<Nesting>,
@@ -50,6 +49,8 @@ pub(crate) struct State {
     pub people: Arc<FakePeople>,
     pub groups: BTreeMap<ObjectId, Row>,
     pub members: Vec<Membership>,
+    /// Left members (`until` set): kept as rows, outside every rule that counts members.
+    pub former: Vec<Membership>,
     pub invites: Vec<Invitation>,
     pub grants: Vec<Grant>,
     pub edges: Vec<Nesting>,
@@ -72,6 +73,7 @@ impl State {
             people,
             groups: BTreeMap::new(),
             members: Vec::new(),
+            former: Vec::new(),
             invites: Vec::new(),
             grants: Vec::new(),
             edges: Vec::new(),

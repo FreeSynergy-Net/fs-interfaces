@@ -9,7 +9,7 @@ use fs_group_directory::groups::shared::{
 use fs_group_directory::groups::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Error, Grant, Group, GroupDraft,
     GroupPatch, GroupQuery, GroupSummary, Groups, HistoryEntry, Invitation, InvitationAnswer,
-    InvitationOutcome, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
+    InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef, role_operator,
 };
 use fs_group_directory::groups::{InForce, LocalOperator};
@@ -186,10 +186,16 @@ impl Groups for Wrap {
     async fn descendants(&self, id: ObjectId) -> Result<Vec<ObjectId>> {
         self.0.descendants(id).await
     }
-    async fn members(&self, g: ObjectId, a: Option<&Place>, n: usize) -> Result<Page<Membership>> {
-        let r = self.0.members(g, a, n).await;
+    async fn members(
+        &self,
+        group: ObjectId,
+        filter: MemberFilter,
+        after: Option<&Place>,
+        size: usize,
+    ) -> Result<Page<Membership>> {
+        let r = self.0.members(group, filter, after, size).await;
         if self.1 == Mutant::MembersLeak {
-            forbid(r, g)
+            forbid(r, group)
         } else {
             r
         }
@@ -214,17 +220,10 @@ impl Groups for Wrap {
             && let Err(Error::Forbidden { .. }) = done
         {
             self.0.operator_set_local(p).await?;
-            return Ok(Membership {
-                id: g,
-                revision: Revision(1),
-                group: g,
-                person: p.clone(),
-                role: r.cloned(),
-                since: Utc::from_millis(0),
-                added_by: p.clone(),
-                from_invitation: None,
-                in_force: InForce::Yes,
-            });
+            let mut m =
+                Membership::new(g, Revision(1), g, p.clone(), Utc::from_millis(0), p.clone());
+            m.role = r.cloned();
+            return Ok(m);
         }
         done
     }

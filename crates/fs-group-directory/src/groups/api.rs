@@ -6,7 +6,7 @@ use super::shared::{ObjectId, Page, PersonRef, Place, Reference, Revision, Utc};
 use super::{
     Change, Decision, Deleted, EffectiveGroup, EffectiveMember, Grant, Group, GroupDraft,
     GroupPatch, GroupQuery, GroupSummary, HistoryEntry, Invitation, InvitationAnswer,
-    InvitationOutcome, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
+    InvitationOutcome, MemberFilter, Membership, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequest, NestingSide, RequestAnswer, RequestSide, Result, Right, RoleRef,
 };
 use async_trait::async_trait;
@@ -130,10 +130,11 @@ pub trait Groups: Send + Sync {
     async fn descendants(&self, id: ObjectId) -> Result<Vec<ObjectId>>;
 
     // ---- Mitglieder (member.read, member.write)
-    /// Direkte Mitglieder, seitenweise; `Visibility` gilt.
+    /// Direkte Mitglieder nach `filter` (aktuelle, frühere, alle), seitenweise; `Visibility` gilt.
     async fn members(
         &self,
         group: ObjectId,
+        filter: MemberFilter,
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<Membership>>;
@@ -162,7 +163,8 @@ pub trait Groups: Send + Sync {
         expected: Revision,
         role: Option<&RoleRef>,
     ) -> Result<Membership>;
-    /// `RemoveMembers` nötig, oder die Person entfernt sich selbst (Austritt). `LastManager` möglich.
+    /// `RemoveMembers` nötig, oder die Person entfernt sich selbst. Das ist der Austritt: die Zeile bleibt, `until`
+    /// wird gesetzt (sie erscheint dann unter `MemberFilter::Former`). `LastManager` möglich.
     async fn remove_member(&self, membership: ObjectId, expected: Revision) -> Result<()>;
     /// Gruppen, in denen `person` wirksam Mitglied ist, mit Herkunft (nur, was die fragende Person sehen darf;
     /// `Inherited` nach der Regel "verborgen").
