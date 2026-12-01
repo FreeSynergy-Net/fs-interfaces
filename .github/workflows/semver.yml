@@ -19,31 +19,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@abba487203151a32d186c2295720991d52876b5b
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           cache-key: semver
       - name: semver fs-person-directory
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-person-directory
           version: "0.5.0"
       - name: semver fs-interfaces
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-interfaces
           version: "0.5.0"
       - name: semver fs-module
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-module
           version: "0.5.0"
       - name: semver fs-events
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-events
           version: "0.5.0"
       - name: semver fs-group-directory
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@abba487203151a32d186c2295720991d52876b5b
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
         with:
           package: fs-group-directory
           version: "0.5.0"
