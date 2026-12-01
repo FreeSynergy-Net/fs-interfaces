@@ -64,7 +64,7 @@ impl Param {
 
 /// One parameter of a command; `required` must be given.
 ///
-/// Pattern: Value Object (+ Tolerant Reader in the reader) – one declared field of a command; `context` names the scope the host fills the value from, nearest standard HL7 FHIR SDC `launchContext` + `initialExpression` + `questionnaire-hidden`, deviation: a fixed expression ("the chosen record of this scope") instead of FHIRPath, and "hidden" follows from "filled" instead of being declared; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `label`, `hint`, `default`, `repeats` and `order` are optional and only appended; from outside the crate build it with `new(..)` and set the fields (the struct is `#[non_exhaustive]`, so a new field is never a break).
+/// Pattern: Value Object (+ Tolerant Reader in the reader) – one declared field of a command; `context` names the scope the host fills the value from, nearest standard HL7 FHIR SDC `launchContext` + `initialExpression` + `questionnaire-hidden`, deviation: a fixed expression ("the chosen record of this scope") instead of `FHIRPath`, and "hidden" follows from "filled" instead of being declared; `kind` is the art the dialog draws (`None` = the module did not say). The dialog fields `min`, `max`, `choices`, `group`, `label`, `hint`, `default`, `repeats` and `order` are optional and only appended; from outside the crate build it with `new(..)` and set the fields (the struct is `#[non_exhaustive]`, so a new field is never a break).
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
 pub struct Param {
