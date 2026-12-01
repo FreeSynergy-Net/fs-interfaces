@@ -148,6 +148,8 @@ fn the_event_reads_are_stable_and_the_calendar_commands_planned() {
     for (constant, key) in [
         (name::CALENDAR_CREATE, "calendar.create"),
         (name::CALENDAR_LIST, "calendar.list"),
+        (name::CALENDAR_RENAME, "calendar.rename"),
+        (name::CALENDAR_DELETE, "calendar.delete"),
     ] {
         assert_eq!(constant, key);
         assert!(capabilities::is_known(key), "{key}");

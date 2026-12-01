@@ -111,6 +111,10 @@ pub mod name {
     pub const CALENDAR_CREATE: &str = "calendar.create";
     /// Listing the calendars (planned).
     pub const CALENDAR_LIST: &str = "calendar.list";
+    /// Changing the name of a calendar (planned).
+    pub const CALENDAR_RENAME: &str = "calendar.rename";
+    /// Moving a calendar into the trash (planned, delete).
+    pub const CALENDAR_DELETE: &str = "calendar.delete";
     /// Changing the name of a task board (write).
     pub const BOARD_RENAME: &str = "board.rename";
     /// Deleting a task board (delete).
