@@ -8,7 +8,7 @@ What is different here: an interface is a target, not something that grows. It i
 
 ## What it can do today
 
-Latest tag: `v0.1.1` (0.2.0 and 0.3.0 were never tagged). The latest version is `0.4.1` (appended to `0.4.0`, which was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory` and `fs-events`).
+Latest tag: `v0.4.0` (0.2.0 and 0.3.0 were never tagged). The latest version is `0.4.1` (appended to `0.4.0`, which was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory` and `fs-events`).
 
 - The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
@@ -33,7 +33,7 @@ Interfaces is the common language of the programs. FreeSynergy is a family of pr
 
 - Workspace crates: `fs-interfaces` (generated code and the provider rule), `regenerate` (rebuilds the generated code with our own compiler [fs-capnpc](https://github.com/FreeSynergy-Net/fs-capnpc)), `fs-mcp`.
 - Each schema in `schema/` starts with a header naming status, owner and consumers. Never renumber or remove a field; only append.
-- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.4", registry = "freesynergy" }` (version 0.4.0 exists only after its tag).
+- Use it from the registry `freesynergy`: `fs-interfaces = { version = "0.4", registry = "freesynergy" }` (0.4.0 is tagged).
 - After a schema change: `cargo run -p regenerate` and `cargo test -p fs-interfaces`. No C++ toolchain needed.
 - Design and the full state table: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.
@@ -94,7 +94,7 @@ Each schema file starts with a header naming status, owner and consumers.
 ### Use
 
 ```toml
-fs-interfaces = { version = "0.4", registry = "freesynergy" } # available once 0.4.0 is tagged
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
 ```
 
 ```rust
