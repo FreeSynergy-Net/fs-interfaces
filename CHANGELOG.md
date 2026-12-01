@@ -2,6 +2,11 @@
 
 Version = tag; all crates of the workspace (`fs-interfaces`, `fs-mcp`, `regenerate`) carry the same version. The Cap'n Proto schema and the capability list only grow (append only). Details: `DESIGN.md`.
 
+## 0.4.1
+
+- Appended only, no break. `fs-events` is publishable now (`publish = ["freesynergy"]`, its dependency on `fs-person-directory` carries `version` and `registry = "freesynergy"`, licence files in the package), so `fs-event` and `fs-event-service` can leave git. `fs-events` has no version of its own: it carries the workspace version, like the other published crates. Capability list (`capabilities.txt`, constants in `capabilities::name`): `event.get`, `event.list`, `event.search` (stable, read commands of the event module), `calendar.create`, `calendar.list` (planned, calendar commands of the contract `events`), `board.rename`, `board.delete` (stable, command keys of the planning module; `board.create` was there already). `fs-release` pin raised to `a02b6aca6c60111c6a5d298d2c21822ebf7206c7`. Written with the help of Claude (Anthropic).
+- Auf Deutsch: Nur angehaengt, kein Bruch. `fs-events` ist veroeffentlichbar (`publish = ["freesynergy"]`, die Abhaengigkeit auf `fs-person-directory` traegt `version` und `registry`, Lizenzdateien im Paket), damit `fs-event` und `fs-event-service` ohne git auskommen. `fs-events` hat keine eigene Versionszahl, es traegt die Workspace-Version. Faehigkeitenliste: `event.get`, `event.list`, `event.search` (stable, Lese-Befehle des Event-Moduls), `calendar.create`, `calendar.list` (planned), `board.rename`, `board.delete` (stable, Befehle des Planungsmoduls; `board.create` stand schon da). Pin von `fs-release` auf `a02b6aca`. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.4.0
 
 - First version in the registry `freesynergy` (W1, "versions instead of rev pins"; number scheme 0.N.x: appending = x, a break = N). Last tag before: `v0.1.1`; 0.2.0 and 0.3.0 were never tagged, so everything listed below them is part of this version. Written with the help of Claude (Anthropic).

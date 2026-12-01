@@ -83,6 +83,15 @@ person.delete | Delete a profile | stable | Deleting a profile; the one person o
 event.create | Create an appointment | stable | Creating an appointment in the own calendar with a title, a start and an end (or whole days, the end is the last day) and an optional place and note; the answer is the id of the new appointment
 event.update | Change an appointment | stable | Changing the given fields of an appointment (title, start, end, all-day, place, note); the others stay
 event.delete | Delete an appointment | stable | Moving an appointment into the trash; the host asks every time (no taking back yet)
+# event.get, event.list, event.search (0.4.1, appended): the read commands of the event module (access read; the answer names the scope to open in the form `bars-in-time`). `calendar.create`, `calendar.list` (0.4.1, appended): the calendar commands of the contract `events` (calendars of one person); planned until a module answers them.
+event.get | Look up an appointment | stable | Looking up one appointment by its id; the answer is its record, an unknown id or one in the trash is refused
+event.list | List appointments | stable | Listing appointments one page at a time, optionally from a start (inclusive) to an end (exclusive) and with the trash filter exclude, include or only
+event.search | Search appointments | stable | Searching appointments by text (title, place, note; capital letters do not matter), optionally within a time span and with the trash filter, paged like event.list
+calendar.create | Create a calendar | planned | Creating a calendar of the person with a name
+calendar.list | List calendars | planned | Listing the calendars of the person
+# board.rename, board.delete (0.4.1, appended): command keys of the planning module (FormSource commands, commands.json, like `board.create`); `board.create` was on the list already.
+board.rename | Rename a board | stable | Changing the name of a task board; the cards and columns stay
+board.delete | Delete a board | stable | Deleting a task board; the host asks every time (no taking back yet)
 # vault.*: the vault (fs-vault, vault.capnp, DRAFT). A secret by reference: a module holds a `SecretId`, only the vault gives the value out. Never an MCP tool (ADR 0054 addendum 2 (c)); only a person writes. Status planned: the contract is there, the service is not.
 vault | Vault | planned | Keeping credentials and keys; modules hold a reference, never the value (fs-vault)
 vault.input | Enter a secret | planned | Putting a secret into the vault through the secret field of a form. Only a person may do this

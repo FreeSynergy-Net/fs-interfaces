@@ -101,6 +101,20 @@ pub mod name {
     pub const EVENT_UPDATE: &str = "event.update";
     /// Moving an appointment into the trash (delete).
     pub const EVENT_DELETE: &str = "event.delete";
+    /// Looking up one appointment by its id (read).
+    pub const EVENT_GET: &str = "event.get";
+    /// Listing appointments one page at a time (read).
+    pub const EVENT_LIST: &str = "event.list";
+    /// Searching appointments by text (read).
+    pub const EVENT_SEARCH: &str = "event.search";
+    /// Creating a calendar (planned).
+    pub const CALENDAR_CREATE: &str = "calendar.create";
+    /// Listing the calendars (planned).
+    pub const CALENDAR_LIST: &str = "calendar.list";
+    /// Changing the name of a task board (write).
+    pub const BOARD_RENAME: &str = "board.rename";
+    /// Deleting a task board (delete).
+    pub const BOARD_DELETE: &str = "board.delete";
     /// A storage provider.
     pub const STORAGE_PROVIDER: &str = "storage.provider";
     /// Sign-in with `OpenID` Connect.

@@ -132,3 +132,41 @@ fn the_event_commands_are_on_the_list_as_stable() {
     assert!(!capabilities::is_known("event"));
     assert!(!capabilities::is_known("event.restore"));
 }
+
+#[test]
+fn the_event_reads_are_stable_and_the_calendar_commands_planned() {
+    for (constant, key) in [
+        (name::EVENT_GET, "event.get"),
+        (name::EVENT_LIST, "event.list"),
+        (name::EVENT_SEARCH, "event.search"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+    for (constant, key) in [
+        (name::CALENDAR_CREATE, "calendar.create"),
+        (name::CALENDAR_LIST, "calendar.list"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+    assert!(!capabilities::is_known("calendar"));
+}
+
+#[test]
+fn the_board_commands_are_on_the_list_as_stable() {
+    for (constant, key) in [
+        (name::BOARD_CREATE, "board.create"),
+        (name::BOARD_RENAME, "board.rename"),
+        (name::BOARD_DELETE, "board.delete"),
+    ] {
+        assert_eq!(constant, key);
+        assert!(capabilities::is_known(key), "{key}");
+        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_well_formed(key), "{key}");
+    }
+}
