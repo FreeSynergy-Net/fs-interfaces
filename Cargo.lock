@@ -218,17 +218,9 @@ dependencies = [
 
 [[package]]
 name = "capnp-compiler"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "642ffc2863326d5128949669b85260faeaa41d63cbdea33af9f3f6c252581ef1"
-dependencies = [
- "capnp",
-]
-
-[[package]]
-name = "capnp-compiler"
 version = "0.2.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-capnpc?rev=f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f#f600c8ee25b234b83b36fa6bfb8baa46b2eeb45f"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a3d9f7652adc91dc1ff7d00e2a59a4a767f4abdb90e3ca7ab55e4f166eabf643"
 dependencies = [
  "capnp",
 ]
@@ -522,7 +514,7 @@ name = "fs-interfaces"
 version = "0.4.0"
 dependencies = [
  "capnp",
- "capnp-compiler 0.2.2",
+ "capnp-compiler",
  "capnpc",
  "capnpc-embedded",
  "fs-types",
@@ -551,7 +543,7 @@ name = "fs-mcp"
 version = "0.4.0"
 dependencies = [
  "capnp",
- "capnp-compiler 0.2.3",
+ "capnp-compiler",
  "capnp-rpc",
  "fs-interfaces",
  "fs-types",
@@ -1509,7 +1501,7 @@ dependencies = [
 name = "regenerate"
 version = "0.4.0"
 dependencies = [
- "capnp-compiler 0.2.3",
+ "capnp-compiler",
  "capnpc",
  "fs-mcp",
  "fs-types",
