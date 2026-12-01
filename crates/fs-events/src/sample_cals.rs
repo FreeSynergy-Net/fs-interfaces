@@ -79,19 +79,17 @@ pub fn calendars() -> Vec<CalendarInfo> {
 }
 
 fn from(channel: OriginChannel, cal: u64, uid: &str) -> Origin {
-    Origin {
+    let mut origin = Origin::new(
         channel,
-        source: calendar_iri(object_id(cal)),
-        media_type: MediaType("text/calendar".to_owned()),
-        foreign_uid: uid.to_owned(),
-        foreign_recurrence_id: None,
-        foreign_etag: Some("\"v1\"".to_owned()),
-        prod_id: None,
-        imported: Utc::from_millis(NOW - 3_600_000),
-        importer: "fs-events".to_owned(),
-        rev_at_import: Revision(1),
-        original: None,
-    }
+        calendar_iri(object_id(cal)),
+        MediaType("text/calendar".to_owned()),
+        uid,
+        Utc::from_millis(NOW - 3_600_000),
+        "fs-events",
+        Revision(1),
+    );
+    origin.foreign_etag = Some("\"v1\"".to_owned());
+    origin
 }
 
 pub(crate) fn calendar_cases(m: &mut Maker) {

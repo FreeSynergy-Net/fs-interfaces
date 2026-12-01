@@ -22,19 +22,15 @@ fn forbidden(capability: &str) -> Error {
 }
 
 fn origin(channel: OriginChannel, cal: ObjectId, uid: &str, now: Utc) -> Origin {
-    Origin {
+    Origin::new(
         channel,
-        source: calendar_iri(cal),
-        media_type: MediaType("text/calendar".to_owned()),
-        foreign_uid: uid.to_owned(),
-        foreign_recurrence_id: None,
-        foreign_etag: None,
-        prod_id: None,
-        imported: now,
-        importer: "fs-events".to_owned(),
-        rev_at_import: Revision(1),
-        original: None,
-    }
+        calendar_iri(cal),
+        MediaType("text/calendar".to_owned()),
+        uid,
+        now,
+        "fs-events",
+        Revision(1),
+    )
 }
 
 fn failed(old: &FetchState, now: Utc) -> FetchState {

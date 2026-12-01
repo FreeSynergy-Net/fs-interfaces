@@ -38,21 +38,19 @@ fn who(key: &str, n: u64, status: ParticipationStatus, owner: bool) -> Participa
 
 /// Where the imported sample came from: a file of `text/calendar`, unchanged since the import.
 fn imported_file() -> Origin {
-    Origin {
-        channel: OriginChannel::File,
-        source: zone::reference(
+    let mut origin = Origin::new(
+        OriginChannel::File,
+        zone::reference(
             "urn:sha256:0000000000000000000000000000000000000000000000000000000000000001",
         ),
-        media_type: MediaType("text/calendar".to_owned()),
-        foreign_uid: "floating-imported@example.org".to_owned(),
-        foreign_recurrence_id: None,
-        foreign_etag: None,
-        prod_id: Some("-//Example//Calendar//EN".to_owned()),
-        imported: now(),
-        importer: "fs-calendars-ics 0.0.0".to_owned(),
-        rev_at_import: Revision(1),
-        original: None,
-    }
+        MediaType("text/calendar".to_owned()),
+        "floating-imported@example.org",
+        now(),
+        "fs-calendars-ics 0.0.0",
+        Revision(1),
+    );
+    origin.prod_id = Some("-//Example//Calendar//EN".to_owned());
+    origin
 }
 
 fn room(key: &str) -> Participant {
@@ -159,14 +157,15 @@ pub(crate) fn social(m: &mut Maker) {
         "Arzttermin",
         timed(at(2026, 11, 21, 11, 0), "Europe/Berlin", 45),
         |a| {
-            let alert = |key: &str, seconds: i64| Alert {
-                key: key.to_owned(),
-                trigger: Trigger::Offset {
-                    seconds,
-                    relative_to: RelativeTo::Start,
-                },
-                action: AlertAction::Display,
-                acknowledged: None,
+            let alert = |key: &str, seconds: i64| {
+                Alert::new(
+                    key,
+                    Trigger::Offset {
+                        seconds,
+                        relative_to: RelativeTo::Start,
+                    },
+                    AlertAction::Display,
+                )
             };
             a.alerts = vec![alert("a1", -900), alert("a2", -86_400)];
         },

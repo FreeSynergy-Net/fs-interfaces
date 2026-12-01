@@ -5,7 +5,7 @@
 
 use crate::draft::{
     Appointment, BasicValue, CalendarInfo, CalendarSource, Date, Frequency, LocalDateTime,
-    RecurrenceRule, Revision, RuleEnd, Skip, Span, Weekday, When,
+    RecurrenceRule, Revision, Span, When,
 };
 use crate::fake::FakeAppointments;
 use crate::ids::{object_id, person};
@@ -166,21 +166,5 @@ pub fn all_day(year: i32, month: u8, day: u8, days: u32) -> When {
 /// A rule with only the frequency set (interval 1, Monday week start, never ends).
 #[must_use]
 pub fn rule(frequency: Frequency) -> RecurrenceRule {
-    RecurrenceRule {
-        frequency,
-        interval: 1,
-        rscale: None,
-        skip: Skip::Omit,
-        first_day_of_week: Weekday::Mo,
-        by_day: Vec::new(),
-        by_month_day: Vec::new(),
-        by_month: Vec::new(),
-        by_year_day: Vec::new(),
-        by_week_no: Vec::new(),
-        by_hour: Vec::new(),
-        by_minute: Vec::new(),
-        by_second: Vec::new(),
-        by_set_position: Vec::new(),
-        end: RuleEnd::Never,
-    }
+    RecurrenceRule::every(frequency, 1)
 }
