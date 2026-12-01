@@ -160,15 +160,18 @@ fn the_event_reads_are_stable_and_the_calendar_commands_planned() {
 }
 
 #[test]
-fn the_board_commands_are_on_the_list_as_stable() {
+fn the_board_commands_are_on_the_list_create_stable_rename_delete_planned() {
+    assert_eq!(name::BOARD_CREATE, "board.create");
+    assert!(capabilities::is_known("board.create"));
+    assert!(!capabilities::is_planned("board.create"));
+    // `Boards` in tasks.capnp has no rename/delete method yet: planned, not stable.
     for (constant, key) in [
-        (name::BOARD_CREATE, "board.create"),
         (name::BOARD_RENAME, "board.rename"),
         (name::BOARD_DELETE, "board.delete"),
     ] {
         assert_eq!(constant, key);
         assert!(capabilities::is_known(key), "{key}");
-        assert!(!capabilities::is_planned(key), "{key}");
+        assert!(capabilities::is_planned(key), "{key}");
         assert!(capabilities::is_well_formed(key), "{key}");
     }
 }
