@@ -165,6 +165,42 @@ pub struct Invocation {
     pub step: Option<StepRef>,
 }
 
+impl Invocation {
+    /// Pattern: Request Fingerprint (IETF draft-ietf-httpapi-idempotency-key-header 2.7, Stripe) - the bytes of WHAT was asked, so a
+    /// store can tell a real repeat of a `step` from another request under the same key. Each part is length-prefixed (u64 LE, so
+    /// `("ab","c")` and `("a","bc")` differ): `command`, `record` (a presence byte, then the text), the arguments sorted by
+    /// `(path, text)` (count first, then path and text of each), `expect` (presence byte, then the text). `step` is NOT part of it.
+    /// Deviation: no hash here, the caller hashes the bytes (the hash belongs to the store).
+    #[must_use]
+    pub fn canonical(&self) -> Vec<u8> {
+        fn put(out: &mut Vec<u8>, text: &str) {
+            out.extend_from_slice(&(text.len() as u64).to_le_bytes());
+            out.extend_from_slice(text.as_bytes());
+        }
+        fn put_opt(out: &mut Vec<u8>, text: Option<&str>) {
+            match text {
+                Some(t) => {
+                    out.push(1);
+                    put(out, t);
+                }
+                None => out.push(0),
+            }
+        }
+        let mut out = Vec::new();
+        put(&mut out, &self.command);
+        put_opt(&mut out, self.record.as_deref());
+        let mut args: Vec<&Value> = self.args.iter().collect();
+        args.sort_by(|a, b| (&a.path, &a.text).cmp(&(&b.path, &b.text)));
+        out.extend_from_slice(&(args.len() as u64).to_le_bytes());
+        for v in args {
+            put(&mut out, &v.path);
+            put(&mut out, &v.text);
+        }
+        put_opt(&mut out, self.expect.as_deref());
+        out
+    }
+}
+
 /// What a write made or changed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
@@ -210,6 +246,18 @@ impl Refusal {
         Self {
             kind: "unknown-scope".into(),
             status: 404,
+            detail: detail.into(),
+            conflict: None,
+        }
+    }
+
+    /// `form-source-step-reused` 422: the `step` key was already used for another request (or by another sender); nothing was
+    /// written. Pattern: Idempotent Receiver with request fingerprint; 422 because the payload differs (409 is for "still running").
+    #[must_use]
+    pub fn step_reused(detail: &str) -> Self {
+        Self {
+            kind: "step-reused".into(),
+            status: 422,
             detail: detail.into(),
             conflict: None,
         }

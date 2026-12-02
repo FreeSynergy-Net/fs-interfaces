@@ -8,7 +8,7 @@ What is different here: an interface is a target, not something that grows. It i
 
 ## What it can do today
 
-Latest tag: `v0.4.1` (0.2.0 and 0.3.0 were never tagged). The latest version is `0.5.1` (appended only after `0.5.0`: `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
+Latest tag: `v0.4.1` (0.2.0 and 0.3.0 were never tagged). The latest version is `0.5.2` (appended only after `0.5.1`: `Invocation::canonical`, `Refusal::step_reused`; `0.5.1` added `fs-module` `Param.source`; `0.5.0` was a break of `fs-module` after `0.4.2`; `0.4.0` was the first one in the registry `freesynergy`) (`fs-interfaces = { version = "0.4", registry = "freesynergy" }`; also `fs-module`, `fs-person-directory`, `fs-events` and `fs-group-directory`).
 
 - The basic types (e-mail, phone, person reference, instant, type description ...) are not here: they live in [`fs-types`](https://github.com/FreeSynergy-Net/fs-types) (ADR 0093). Our schemas import `"/types.capnp"` from it; a program that needs these types pins `fs-types` itself. `fs_types::Capabilities` stays in `fs-types` next to `fs_interfaces::provider::Capabilities` (V3 open).
 - Cap'n Proto schemas for: common types, tasks, messenger, hub, people, groups, files, events, places and texts, and, according to the design file, surveys, history, resources, whiteboard and streaming. The README table lists the first ten; the DESIGN file has the full list.
