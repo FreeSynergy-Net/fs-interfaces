@@ -45,8 +45,10 @@ fn a_broken_template_or_a_missing_form_reads_as_none_an_unknown_variable_stays()
 fn vars_names_the_parameters_of_the_template() {
     let s = ParamSource::new("rows@1.0.0", "lanes:column:{board}");
     assert_eq!(s.vars(), ["board"]);
-    assert!(ParamSource::new("rows@1.0.0", "lanes:{a}:{b}:{a}").vars() == ["a", "b"]);
-    assert!(ParamSource::new("rows@1.0.0", "all").vars().is_empty());
+    let twice = ParamSource::new("rows@1.0.0", "lanes:{a}:{b}:{a}");
+    assert_eq!(twice.vars(), ["a", "b"]);
+    let none = ParamSource::new("rows@1.0.0", "all").vars().len();
+    assert_eq!(none, 0);
 }
 
 #[test]
