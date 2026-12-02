@@ -1,0 +1,18 @@
+[package]
+name = "fs-proposal-directory"
+description = "The contract of FreeSynergy proposals and agreements (DRAFT 0.1): the traits proposals_v1 (offers and requests of the market, Valueflows), the shape of FEP-0837, later fake and conformance tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+async-trait = "0.1"
+# Basic types (Reference, PersonRef, Revision, Utc, Page) and, from T1a/T1b, Measure, UnitRef, TimeSpan: ONE fs-types in the lock.
+fs-types = { version = "0.1", registry = "freesynergy" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

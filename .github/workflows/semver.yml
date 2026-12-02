@@ -47,3 +47,8 @@ jobs:
         with:
           package: fs-group-directory
           version: "0.5.2"
+      - name: semver fs-proposal-directory
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@2b088b3c40e75c64bbeb8e72ffeee33822335316
+        with:
+          package: fs-proposal-directory
+          version: "0.5.2"

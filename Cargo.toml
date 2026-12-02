@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-interfaces", "crates/regenerate", "crates/fs-mcp", "crates/fs-person-directory", "crates/fs-events", "crates/fs-group-directory", "crates/fs-storage", "crates/fs-module"]
+members = ["crates/fs-interfaces", "crates/regenerate", "crates/fs-mcp", "crates/fs-person-directory", "crates/fs-events", "crates/fs-group-directory", "crates/fs-storage", "crates/fs-module", "crates/fs-proposal-directory"]
 
 [workspace.package]
 version = "0.5.2"
@@ -9,3 +9,8 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-interfaces"
+
+# DEVELOPMENT ONLY (CLAUDE.md 4b): fs-types Decimal/Measure/UnitRef/TimeSpan (T1a/T1b) is not on main yet; pin the reviewed-pending branch head.
+# Remove this block when fs-types has landed and the registry carries it; never on main.
+[patch.freesynergy]
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "483cf7d4a974398a80a3763dc3415a228bd0bccf" }
