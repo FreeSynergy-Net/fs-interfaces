@@ -6,6 +6,7 @@
 //! (socket, later network) is a Remote Proxy per trait. Draft: `.scratch/sonnet/c4/ENTWURF-markt-vertrag.md` (F4h).
 //!
 //! * [`proposals_v1`]: types and traits of proposals (`ProposalSource`, `IntentQuantity`), the shared error type.
+//! * [`pricing_types`]: `Adjustment`, `PaymentTerms`, the catalog of kinds as data (M1b-3), no calculation.
 //! * [`fep`]: the outer shape of FEP-0837 (federated marketplace) and the rule which shapes can leave the house.
 
 // Allowed for the whole crate, with the reason: the type names are the contract (`ProposalSource` in `proposals_v1`),
@@ -13,4 +14,5 @@
 #![allow(clippy::module_name_repetitions, clippy::missing_errors_doc)]
 
 pub mod fep;
+pub mod pricing_types;
 pub mod proposals_v1;

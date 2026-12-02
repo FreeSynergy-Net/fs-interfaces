@@ -18,8 +18,8 @@
 //! - Quantities are `fs_types::Measure` (number + unit; money is a unit of ISO 4217): no second amount type.
 //! - A key of a lock is `Key { offer, position }`; it lives here because `IntentQuantity` takes it; the
 //!   agreements (`agreements_v1`, M1b-2) use the same type.
-//! - Not in this file set: `Terms::check` (needs `Position`, comes with `agreements_v1`), `Adjustment` and
-//!   `PaymentTerms` (M1b-3, need `Measure` from fs-types T1b).
+//! - Not in this file set: `Terms::check` (needs `Position`, comes with `agreements_v1`); `Adjustment` and
+//!   `PaymentTerms` are in `crate::pricing_types` (M1b-3).
 
 mod api_quantity;
 mod api_source;
