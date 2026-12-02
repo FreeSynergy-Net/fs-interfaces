@@ -523,6 +523,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-agreement-directory"
+version = "0.5.2"
+dependencies = [
+ "async-trait",
+ "fs-proposal-directory",
+ "fs-types",
+ "tokio",
+]
+
+[[package]]
 name = "fs-events"
 version = "0.5.2"
 dependencies = [

@@ -1,0 +1,20 @@
+[package]
+name = "fs-agreement-directory"
+description = "The contract of FreeSynergy agreements (DRAFT 0.1): the port agreements_v1 (positions, states, rights, the desk trait), built on proposals_v1 and pricing_types of fs-proposal-directory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+async-trait = "0.1"
+# The ids (`PositionId`, `Key`), `Terms`, the one error type, `Adjustment` and `PaymentTerms` live there: reused, not copied.
+fs-proposal-directory = { path = "../fs-proposal-directory", version = "0.5.2", registry = "freesynergy" }
+# Same fs-types as fs-proposal-directory: ONE fs-types in the lock.
+fs-types = { version = "0.1.1", registry = "freesynergy" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }
