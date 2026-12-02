@@ -13,7 +13,12 @@ fn source_is_read_from_the_catalog_and_missing_is_none() {
     let c = read_commands(include_str!("data/planning-commands.json"), set).unwrap();
     let find = |k: &str, n: &str| {
         let cmd = c.iter().find(|c| c.key == k).unwrap();
-        cmd.params.iter().find(|p| p.name == n).unwrap().source.clone()
+        cmd.params
+            .iter()
+            .find(|p| p.name == n)
+            .unwrap()
+            .source
+            .clone()
     };
     let want = ParamSource::new("rows@1.0.0", "lanes:column:{board}");
     assert_eq!(find("task.create", "column"), Some(want.clone()));
@@ -53,5 +58,8 @@ fn expand_puts_the_value_in_unencoded_and_empty_or_unknown_is_none() {
     assert_eq!(s.expand(colon).as_deref(), Some("lanes:column:a:b c"));
     assert_eq!(s.expand(|_| Some("")), None, "empty value");
     assert_eq!(s.expand(|_| None), None, "unknown variable");
-    assert_eq!(ParamSource::new("f@1.0.0", "x{").expand(|_| Some("v")), None);
+    assert_eq!(
+        ParamSource::new("f@1.0.0", "x{").expand(|_| Some("v")),
+        None
+    );
 }

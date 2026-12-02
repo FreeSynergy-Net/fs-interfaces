@@ -13,7 +13,7 @@ enum Part<'a> {
 /// (the same as `select` reads). `scope` is a template (RFC 6570 level 1): `{name}` is the value of the parameter `name` of the SAME
 /// command (typed, `default` or filled from `context`). Nearest standard: HL7 FHIR SDC `answerValueSet` / `answerExpression` with
 /// `x-fhir-query` (the options come from a query into which values of other fields are put); deviation: only `{param}` instead of
-/// `FHIRPath`, and the value is put in UNencoded (a scope is no URI).
+/// `FHIRPath`, and the value is put in without encoding (a scope is no URI).
 ///
 /// The template is read ONLY here ([`ParamSource::vars`], [`ParamSource::expand`]); a dialog never parses it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,10 +70,10 @@ impl ParamSource {
     pub fn vars(&self) -> Vec<&str> {
         let mut names: Vec<&str> = Vec::new();
         for part in self.parts().unwrap_or_default() {
-            if let Part::Var(n) = part {
-                if !names.contains(&n) {
-                    names.push(n);
-                }
+            if let Part::Var(n) = part
+                && !names.contains(&n)
+            {
+                names.push(n);
             }
         }
         names

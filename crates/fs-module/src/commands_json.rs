@@ -103,10 +103,7 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
 /// `source`: `{ "form", "scope" }`; a missing `form`, a non-text value or a broken template (an open `{`) = `None`; a missing `scope` is an empty template. A variable that names no parameter is kept.
 fn read_source(p: &Value) -> Option<ParamSource> {
     let s = p.get("source")?;
-    let source = ParamSource::new(
-        text_of(s, "form")?,
-        text_of(s, "scope").unwrap_or_default(),
-    );
+    let source = ParamSource::new(text_of(s, "form")?, text_of(s, "scope").unwrap_or_default());
     source.is_valid().then_some(source)
 }
 
