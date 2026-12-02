@@ -45,11 +45,20 @@ fn shape_error() -> Error {
     }
 }
 
-/// Our `Measure` as FEP quantity. Only the two units of the FEP examples exist there: `C62` (one) and money. A
-/// currency code is LOST in the FEP shape (it names only `currencyAmount`); every other unit is refused.
+/// The Wikidata item of a currency code, if the table knows it.
+fn currency_item(code: &str) -> Option<&'static str> {
+    vocab::CURRENCY_ITEMS
+        .iter()
+        .find(|(c, _)| *c == code)
+        .map(|(_, iri)| *iri)
+}
+
+/// Our `Measure` as FEP quantity. Only the two units of the FEP examples exist there: `C62` (one) and money. The
+/// currency code is not lost: it goes to `resourceConformsTo` of the intent (see `intent`); a currency without a
+/// known item and every other unit is refused.
 fn quantity(m: &Measure) -> Result<FepQuantity> {
     let unit = match &m.unit {
-        UnitRef::Currency(_) => vocab::UNIT_CURRENCY,
+        UnitRef::Currency(c) if currency_item(c.as_str()).is_some() => vocab::UNIT_CURRENCY,
         UnitRef::Ece(c) if c.as_str() == "C62" => vocab::UNIT_ONE,
         _ => return Err(shape_error()),
     };
@@ -69,11 +78,18 @@ fn intent(i: &Intent) -> Result<FepIntent> {
         Action::DeliverService => vocab::ACTION_DELIVER_SERVICE,
         _ => return Err(shape_error()),
     };
+    let resource_quantity = quantity(&i.amount)?;
+    // Money: the kind of the resource IS the currency (FEP example, see `vocab::CURRENCY_ITEMS`).
+    let resource_conforms_to = match &i.amount.unit {
+        UnitRef::Currency(c) => currency_item(c.as_str()).map(str::to_owned),
+        _ => Some(i.conforms_to.canonical()),
+    }
+    .ok_or_else(shape_error)?;
     Ok(FepIntent {
         id: i.id.canonical(),
         action,
-        resource_conforms_to: i.conforms_to.canonical(),
-        resource_quantity: quantity(&i.amount)?,
+        resource_conforms_to,
+        resource_quantity,
         available_quantity: i.available.as_ref().map(quantity).transpose()?,
         minimum_quantity: i.minimum.as_ref().map(quantity).transpose()?,
     })

@@ -118,10 +118,19 @@ fn one_position(all: &[Position], p: &Position, bad: &mut Vec<Problem>) {
                 [one] => find(all, *one),
                 _ => None,
             };
+            // R2: a return is of a Security or of a Primary that hands over custody or use. The same thing comes
+            // back (equal `resource`; a money deposit has none on either side) in the same unit.
             let fits = src.is_some_and(|s| {
-                matches!(s.role, Role::Primary | Role::Security)
-                    && s.commitment.resource.is_some()
+                let kind_ok = match s.role {
+                    Role::Security => true,
+                    Role::Primary => {
+                        matches!(s.commitment.action, Action::TransferCustody | Action::Use)
+                    }
+                    _ => false,
+                };
+                kind_ok
                     && s.commitment.resource == c.resource
+                    && s.commitment.amount.unit == c.amount.unit
             });
             if !fits {
                 bad.push(Problem::ReturnWithoutSource);

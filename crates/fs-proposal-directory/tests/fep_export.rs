@@ -14,6 +14,11 @@ fn proposal_goes_out_as_one_primary_and_one_reciprocal() {
     let r = f.reciprocal.unwrap();
     assert_eq!(r.resource_quantity.has_unit, "currencyAmount");
     assert_eq!(r.resource_quantity.has_numerical_value, "30.00");
+    // The currency is not lost: it is the kind of the resource (FEP example: Q4917 with currencyAmount).
+    assert_eq!(
+        r.resource_conforms_to,
+        "https://www.wikidata.org/wiki/Q4916"
+    );
     assert!(f.unit_based);
 }
 
@@ -45,6 +50,12 @@ fn what_the_fep_cannot_say_is_refused_not_dropped() {
     assert!(refused(&p));
     let mut p = proposal();
     p.primary.amount = Measure::new(Decimal::parse("2").unwrap(), UnitRef::ece("KGM").unwrap());
+    // A currency the table does not know is refused, never exported without its code.
+    let mut p = proposal();
+    p.reciprocal.as_mut().unwrap().amount = Measure::new(
+        Decimal::parse("5").unwrap(),
+        UnitRef::currency("CHF").unwrap(),
+    );
     assert!(refused(&p));
 }
 

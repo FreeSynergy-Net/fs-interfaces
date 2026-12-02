@@ -23,7 +23,7 @@ pub const CAPABILITIES: [&str; 8] = [
     "agreement.gate",
 ];
 
-/// A lock the decider already holds, handed to `accept`: position, reservation, until when.
+/// A lock a party holds, handed to `offer` (the sender's) or `accept` (the decider's): position, reservation, until when.
 pub type HoldClaim = (PositionId, Reference, Utc);
 
 /// Pattern: Repository + Null object - the agreements of one home. Who acts is the asking person of the provider.
@@ -57,8 +57,11 @@ pub trait AgreementDesk: Send + Sync {
         Err(Error::unsupported("agreement.prepare"))
     }
 
-    /// Send the prepared offer (`Prepared` -> `Sent`).
-    async fn offer(&self, _offer: &Reference) -> Result<()> {
+    /// Send the prepared offer (`Prepared` -> `Sent`). `holds` are the locks the sender took AFTER `prepare` (W1a:
+    /// prepare, `reservation.hold(Key{offer,n})`, offer) for the positions it provides; the home needs them for
+    /// `HoldExpired` and the `HoldLost` term (only the sender's unconfirmed locks count). A position with a `resource`
+    /// and no lock here is `Invalid`.
+    async fn offer(&self, _offer: &Reference, _holds: Vec<HoldClaim>) -> Result<()> {
         Err(Error::unsupported("agreement.offer"))
     }
 

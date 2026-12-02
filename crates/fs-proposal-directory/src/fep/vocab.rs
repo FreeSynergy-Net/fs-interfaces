@@ -28,3 +28,11 @@ pub const ACTION_DELIVER_SERVICE: &str = "deliverService";
 /// Units the FEP shows in its examples (Ontology of units of Measure): countable item, money.
 pub const UNIT_ONE: &str = "one";
 pub const UNIT_CURRENCY: &str = "currencyAmount";
+/// Money in the FEP: the currency is NOT in `hasUnit` (that is only `currencyAmount`) but in `resourceConformsTo`,
+/// a Wikidata item of the currency. Source: FEP-0837 raw text (read 2026-12-02), example reciprocal intent:
+/// `"resourceConformsTo": "https://www.wikidata.org/wiki/Q4917"` with `"hasUnit": "currencyAmount"`. Q4917 = US dollar,
+/// Q4916 = euro (Wikidata). A currency not in this table is refused (`FepShape`), never exported without its code.
+pub const CURRENCY_ITEMS: [(&str, &str); 2] = [
+    ("EUR", "https://www.wikidata.org/wiki/Q4916"),
+    ("USD", "https://www.wikidata.org/wiki/Q4917"),
+];

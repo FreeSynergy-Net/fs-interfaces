@@ -119,3 +119,55 @@ fn money_terms_need_a_money_reciprocal() {
             .contains(&Problem::MoneyTermsWithoutMoney)
     );
 }
+
+#[test]
+fn a_money_deposit_and_its_return_are_valid() {
+    let (a, b) = (person("a"), person("b"));
+    let mut p = vec![position(
+        1,
+        Role::Primary,
+        Some(Terms::Gift),
+        commitment(&a, &b, Action::TransferCustody, pieces("1")),
+        &[],
+    )];
+    p.push(position(
+        2,
+        Role::Security,
+        None,
+        commitment(&b, &a, Action::Transfer, eur("50")),
+        &[1],
+    ));
+    p.push(position(
+        3,
+        Role::Return,
+        None,
+        commitment(&a, &b, Action::Transfer, eur("50")),
+        &[2],
+    ));
+    assert_eq!(check(p), Ok(()));
+}
+
+#[test]
+fn a_return_of_the_wrong_position_is_refused() {
+    let (a, b) = (person("a"), person("b"));
+    // Of a sale (Transfer), not of custody or use.
+    let mut p = sale(&a, &b);
+    p.push(position(
+        3,
+        Role::Return,
+        None,
+        commitment(&b, &a, Action::Transfer, pieces("2")),
+        &[1],
+    ));
+    assert!(problems(check(p)).contains(&Problem::ReturnWithoutSource));
+    // Of a reciprocal.
+    let mut q = sale(&a, &b);
+    q.push(position(
+        3,
+        Role::Return,
+        None,
+        commitment(&a, &b, Action::Transfer, eur("30.00")),
+        &[2],
+    ));
+    assert!(problems(check(q)).contains(&Problem::ReturnWithoutSource));
+}
