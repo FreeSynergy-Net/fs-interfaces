@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 [dependencies]
 async-trait = "0.1"
 # Basic types (Reference, PersonRef, Revision, Utc, Page) and, from T1a/T1b, Measure, UnitRef, TimeSpan: ONE fs-types in the lock.
-fs-types = { version = "0.1", registry = "freesynergy" }
+fs-types = { version = "0.1.1", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
