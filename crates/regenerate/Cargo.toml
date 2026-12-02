@@ -13,4 +13,4 @@ capnp-compiler = { version = "0.2.3", default-features = false }
 capnpc = "0.27"
 fs-types = { version = "0.1", registry = "freesynergy" }
 # The marks of the program (an adapter of `MarkSource`) for the command code and the tool tables.
-fs-mcp = { path = "../fs-mcp", version = "0.5.0", default-features = false }
+fs-mcp = { path = "../fs-mcp", version = "0.5.1", default-features = false }

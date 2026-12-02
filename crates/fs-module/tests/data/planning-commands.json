@@ -10,7 +10,7 @@
       "capability": "card.move", "call": "Boards.moveCard", "access": "write",
       "params": [
         { "path": "board", "type": "text", "required": true },
-        { "path": "column", "type": "text", "required": true },
+        { "path": "column", "type": "text", "required": true, "source": { "form": "rows@1.0.0", "scope": "lanes:column:{board}" } },
         { "path": "after", "type": "reference" },
         { "path": "before", "type": "reference" }
       ],
@@ -21,7 +21,7 @@
       "params": [
         { "path": "title", "type": "text", "required": true },
         { "path": "board", "type": "text", "context": "boards" },
-        { "path": "column", "type": "text", "required": true },
+        { "path": "column", "type": "text", "required": true, "source": { "form": "rows@1.0.0", "scope": "lanes:column:{board}" } },
         { "path": "after", "type": "reference" },
         { "path": "before", "type": "reference" }
       ],

@@ -1,6 +1,7 @@
 //! The declarations a module makes in `catalog/commands.json`: commands, parameters, arts, access.
 //!
 //! Pattern: Value Object – each type is one plain declared fact (`DeclaredCommand`, `Param`, `Choice`, `ParamKind`, `Access`, `CommandKind`); re-exported from `fixture` and the crate root, so the public paths stay unchanged.
+use crate::param_source::ParamSource;
 use fs_interfaces::forms::Art;
 
 /// On what a command works.
@@ -60,6 +61,13 @@ impl Param {
         self.context = Some(scope.into());
         self
     }
+
+    /// The same parameter, with its answers read from `source` (see [`Param::source`]).
+    #[must_use]
+    pub fn with_source(mut self, source: ParamSource) -> Self {
+        self.source = Some(source);
+        self
+    }
 }
 
 /// One parameter of a command; `required` must be given.
@@ -94,6 +102,8 @@ pub struct Param {
     pub order: Option<f64>,
     /// The scope the host fills the value from (`context`): the name of a scope that a source of the same module carries (`"boards"`, `"calendars"`), the same word as the key in the host's page scope. When the host has the chosen record of that scope, it puts its key here and does not show the field; without a choice (or an unknown word) the field stays visible and `required` counts as declared. The module always checks the value itself (existence, rights); hidden is never a security border. `None` = not declared.
     pub context: Option<String>,
+    /// Where the answers come from (`source`, a form of the same module plus a scope template with `{param}` of the same command, see [`ParamSource`]), e.g. the columns of the chosen board. A source that answers wins over static `choices`; without a value for a variable, an error or an empty list the field stays free input. `None` = not declared.
+    pub source: Option<ParamSource>,
 }
 
 /// A declared command by its contract key (`card.move`, not the host id).

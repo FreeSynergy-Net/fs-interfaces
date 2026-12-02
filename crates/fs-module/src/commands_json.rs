@@ -7,6 +7,7 @@
 //! `choices` entry without text `value` and `label` is skipped. An old `commands.json` stays valid.
 
 use crate::fixture::{Access, Choice, CommandKind, DeclaredCommand, Param, ParamKind};
+use crate::param_source::ParamSource;
 use serde_json::Value;
 
 /// Why a `commands.json` could not be read.
@@ -95,7 +96,18 @@ fn read_param(command: &str, p: &Value) -> Result<Param, CommandsJsonError> {
         repeats: p.get("repeats").and_then(Value::as_bool).unwrap_or(false),
         order: p.get("order").and_then(Value::as_f64),
         context: text_of(p, "context"),
+        source: read_source(p),
     })
+}
+
+/// `source`: `{ "form", "scope" }`; a missing `form`, a non-text value or a broken template (an open `{`) = `None`; a missing `scope` is an empty template. A variable that names no parameter is kept.
+fn read_source(p: &Value) -> Option<ParamSource> {
+    let s = p.get("source")?;
+    let source = ParamSource::new(
+        text_of(s, "form")?,
+        text_of(s, "scope").unwrap_or_default(),
+    );
+    source.is_valid().then_some(source)
 }
 
 fn text_of(p: &Value, key: &str) -> Option<String> {

@@ -20,11 +20,13 @@ mod fake_run;
 mod fake_server;
 mod fake_values;
 mod fixture;
+mod param_source;
 
 pub use commands_json::{CommandsJsonError, read_commands};
 pub use fake::{FakeSource, IMAGE, Mode, Refusal};
 pub use fake_core::{FakeCore, FakeRules};
 pub use fake_fixture::FakeFixture;
+pub use param_source::ParamSource;
 pub use fixture::{
     Access, BlobSample, Choice, CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture,
     LaneCase, Ordered, Param, ParamKind, Sample, ValueField, ValueKind, Verify,
