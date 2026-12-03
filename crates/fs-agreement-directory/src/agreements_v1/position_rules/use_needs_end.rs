@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (one rule).
 
-use super::Rule;
+use super::rule::Rule;
 use crate::agreements_v1::{Action, Position, Problem};
 
 pub struct UseNeedsEnd;

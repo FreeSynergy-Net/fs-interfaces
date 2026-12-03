@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (one rule; the kinds themselves are in `TermsCheck`).
 
-use super::Rule;
+use super::rule::Rule;
 use crate::agreements_v1::{Error, Position, Problem, Role, TermsCheck};
 
 pub struct TermsKinds;

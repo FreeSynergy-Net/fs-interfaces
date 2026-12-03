@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (one rule).
 
-use super::{Rule, find};
+use super::rule::{Rule, find};
 use crate::agreements_v1::{Position, Problem};
 
 pub struct ForPositions;

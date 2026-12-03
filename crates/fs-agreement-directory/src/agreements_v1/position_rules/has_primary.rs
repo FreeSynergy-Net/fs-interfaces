@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy (one rule).
 
-use super::Rule;
+use super::rule::Rule;
 use crate::agreements_v1::{Position, Problem, Role};
 
 pub struct HasPrimary;

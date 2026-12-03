@@ -3,7 +3,7 @@
 //!
 //! Pattern: Strategy (one rule).
 
-use super::{Rule, find};
+use super::rule::{Rule, find};
 use crate::agreements_v1::{Action, Position, Problem, Role};
 
 pub struct ReturnSource;
