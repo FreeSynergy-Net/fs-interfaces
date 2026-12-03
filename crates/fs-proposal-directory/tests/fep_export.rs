@@ -50,6 +50,7 @@ fn what_the_fep_cannot_say_is_refused_not_dropped() {
     assert!(refused(&p));
     let mut p = proposal();
     p.primary.amount = Measure::new(Decimal::parse("2").unwrap(), UnitRef::ece("KGM").unwrap());
+    assert!(refused(&p));
     // A currency the table does not know is refused, never exported without its code.
     let mut p = proposal();
     p.reciprocal.as_mut().unwrap().amount = Measure::new(

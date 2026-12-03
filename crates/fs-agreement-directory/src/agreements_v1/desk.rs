@@ -59,7 +59,7 @@ pub trait AgreementDesk: Send + Sync {
 
     /// Send the prepared offer (`Prepared` -> `Sent`). `holds` are the locks the sender took AFTER `prepare` (W1a:
     /// prepare, `reservation.hold(Key{offer,n})`, offer) for the positions it provides; the home needs them for
-    /// `HoldExpired` and the `HoldLost` term (only the sender's unconfirmed locks count). A position with a `resource`
+    /// `HoldExpired` and the `HoldLost` term (only the sender's unconfirmed locks count). A position (except a Return) with a `resource`
     /// and no lock here is `Invalid`.
     async fn offer(&self, _offer: &Reference, _holds: Vec<HoldClaim>) -> Result<()> {
         Err(Error::unsupported("agreement.offer"))
