@@ -22,6 +22,8 @@ pub(crate) struct Inner {
     pub(crate) agreements: Vec<Agreement>,
     /// Which `context` (an event, a date) the intent of a proposal belongs to: the fake has no proposals.
     pub(crate) contexts: Vec<(Reference, Reference)>,
+    /// The `minimum` of an intent (what a proposal says): the fake has no proposals.
+    pub(crate) minimums: Vec<(Reference, crate::agreements_v1::Measure)>,
     pub(crate) tick: u64,
 }
 
@@ -36,5 +38,12 @@ impl Inner {
 
     pub(crate) fn agreement_mut(&mut self, offer: &Reference) -> Option<&mut Agreement> {
         self.agreements.iter_mut().find(|a| a.offer == *offer)
+    }
+
+    /// By the address of the agreement or by the `offer` (what a caller holds before and after accept).
+    pub(crate) fn agreement_by_id_mut(&mut self, id: &Reference) -> Option<&mut Agreement> {
+        self.agreements
+            .iter_mut()
+            .find(|a| a.offer == *id || a.id.as_ref() == Some(id))
     }
 }

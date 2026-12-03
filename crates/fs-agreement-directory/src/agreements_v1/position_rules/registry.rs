@@ -5,8 +5,8 @@
 use super::super::{Position, Problem};
 use super::rule::Rule;
 use super::{
-    duplicate_ids, for_positions, has_primary, reciprocal_target, return_source, terms_at_primary,
-    terms_kinds, use_needs_end, voluntary_no_thing,
+    draft_fresh, duplicate_ids, for_positions, has_primary, reciprocal_target, return_source,
+    terms_at_primary, terms_kinds, use_needs_end, voluntary_no_thing,
 };
 
 /// ALL rules, in the order their problems are reported.
@@ -14,6 +14,7 @@ use super::{
 pub fn all() -> Vec<Box<dyn Rule>> {
     vec![
         Box::new(has_primary::HasPrimary),
+        Box::new(draft_fresh::DraftFresh),
         Box::new(duplicate_ids::DuplicateIds),
         Box::new(terms_at_primary::TermsAtPrimary),
         Box::new(for_positions::ForPositions),

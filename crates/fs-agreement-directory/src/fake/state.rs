@@ -35,6 +35,12 @@ impl FakeDesk {
         self.lock().contexts.push((intent, context));
     }
 
+    /// Say what the least is that the intent asks for (what the real home knows through the proposal): `Terms::Open`
+    /// must pay at least that.
+    pub fn set_minimum(&self, intent: Reference, minimum: crate::agreements_v1::Measure) {
+        self.lock().minimums.push((intent, minimum));
+    }
+
     pub(crate) fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }

@@ -179,21 +179,24 @@ async fn the_gate_sees_the_positions_of_a_context_with_name_and_state() {
 }
 
 #[tokio::test]
-async fn cancel_fulfil_and_object_are_not_carried_yet() {
-    let desk = FakeDesk::new();
+async fn every_capability_is_carried() {
+    let caps = FakeDesk::new().capabilities().0;
+    assert_eq!(caps.len(), CAPABILITIES.len());
+    assert!(caps.iter().all(|(_, on)| *on), "{caps:?}");
+}
+
+#[tokio::test]
+async fn cancel_and_fulfil_need_somebody_signed_in_and_a_known_agreement() {
     let o = iri("https://market.example/offers/x");
     let one = PositionId::new(1).unwrap();
-    assert_eq!(
-        desk.cancel(&o, None, CancelReason::HoldLost)
-            .await
-            .unwrap_err(),
-        Error::unsupported("agreement.cancel")
-    );
+    let nobody = FakeDesk::new();
+    assert!(matches!(
+        nobody.cancel(&o, None, CancelReason::HoldLost).await,
+        Err(Error::Forbidden { .. })
+    ));
+    let desk = FakeDesk::new().acting_as(Some(by_name("bike").unwrap().by));
     assert_eq!(
         desk.fulfil(&o, vec![one], None).await.unwrap_err(),
-        Error::unsupported("agreement.fulfil")
+        Error::NotFound
     );
-    let caps = desk.capabilities().0;
-    assert!(caps.contains(&("agreement.accept".to_owned(), true)));
-    assert!(caps.contains(&("agreement.cancel".to_owned(), false)));
 }

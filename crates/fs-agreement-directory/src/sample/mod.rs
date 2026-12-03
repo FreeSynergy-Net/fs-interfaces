@@ -9,7 +9,7 @@
 
 pub mod ai_work;
 pub mod bike;
-mod build;
+pub(crate) mod build;
 pub mod deposit;
 pub mod free_ticket;
 pub mod helfa;

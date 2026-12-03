@@ -1,0 +1,32 @@
+//! The pure state functions of the positions (draft 3.3, R3, R3a, R4, R7), ONE implementation for the fake and
+//! for the module `agreement`.
+//!
+//! Pattern: Specification - pure functions over the positions, no state, no I/O; rights are objects (Strategy)
+//! behind a trait. Only modules and re-exports live here.
+
+mod access;
+mod cancel_right;
+mod cascade;
+mod change;
+mod derive;
+mod fulfil_right;
+mod hold;
+mod linked;
+mod open_minimum;
+mod plan_cancel;
+mod plan_fulfil;
+mod plan_object;
+mod protected;
+
+pub use cancel_right::{AnyParty, CancelRight, OnlyReceiver, cancel_right};
+pub use cascade::cascade;
+pub use change::{Change, apply};
+pub use derive::derive_state;
+pub use fulfil_right::{FulfilRight, all_fulfil_rights, may_fulfil};
+pub use hold::min_unconfirmed_hold_until;
+pub use linked::linked;
+pub use open_minimum::check_open_minimum;
+pub use plan_cancel::plan_cancel;
+pub use plan_fulfil::plan_fulfil;
+pub use plan_object::plan_object;
+pub use protected::is_protected;

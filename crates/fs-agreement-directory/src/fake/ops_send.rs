@@ -6,7 +6,7 @@ use super::state::FakeDesk;
 use super::store::Prepared;
 use crate::agreements_v1::{
     Agreement, AgreementDraft, AgreementState, Asserted, Clash, Error, HoldClaim, OutboxState,
-    Problem, Reference, Result, Revision, Role, check_draft,
+    Problem, Reference, Result, Revision, Role, check_draft, check_open_minimum,
 };
 use fs_proposal_directory::pricing_types::Catalog;
 
@@ -31,6 +31,16 @@ impl FakeDesk {
             };
         }
         check_draft(&by, &draft, &Catalog::standard())?;
+        let minimum = |i: &Reference| {
+            g.minimums
+                .iter()
+                .find(|(k, _)| k == i)
+                .map(|(_, m)| m.clone())
+        };
+        let low = check_open_minimum(&draft.positions, &minimum);
+        if !low.is_empty() {
+            return Err(Error::Invalid(low));
+        }
         if g.prepared.iter().any(|p| p.draft.offer == draft.offer) {
             return Err(Error::Invalid(vec![Problem::Field("offer")]));
         }

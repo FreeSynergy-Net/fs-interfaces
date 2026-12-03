@@ -3,6 +3,7 @@
 //! Pattern: Strategy / Specification - every rule is an object behind the trait [`Rule`]; the list of all rules is
 //! in ONE place (`registry`). Only modules and re-exports live here.
 
+mod draft_fresh;
 mod duplicate_ids;
 mod for_positions;
 mod has_primary;

@@ -1,16 +1,14 @@
 //! The trait `AgreementDesk` for `FakeDesk`: only delegation to the operations.
 //!
-//! Pattern: Fake behind Repository + Null object (`cancel`, `fulfil`, `object` stay at the trait's default).
+//! Pattern: Fake behind Repository + Null object (every operation of the trait is carried now).
 
 use super::state::FakeDesk;
 use crate::agreements_v1::{
-    Agreement, AgreementDesk, AgreementDraft, AgreementQuery, CAPABILITIES, Capabilities,
-    GatePosition, HoldClaim, MultilineText, Page, PageCursor, Reference, Result, Revision,
+    Agreement, AgreementDesk, AgreementDraft, AgreementQuery, CAPABILITIES, CancelReason,
+    Capabilities, GatePosition, HoldClaim, MultilineText, Objection, Page, PageCursor, PositionId,
+    Reference, Result, Revision,
 };
 use async_trait::async_trait;
-
-/// What the fake carries; the rest answers `Unsupported` until M1c-2a.
-const NOT_YET: [&str; 3] = ["agreement.cancel", "agreement.fulfil", "agreement.object"];
 
 #[async_trait]
 impl AgreementDesk for FakeDesk {
@@ -18,7 +16,7 @@ impl AgreementDesk for FakeDesk {
         Capabilities(
             CAPABILITIES
                 .iter()
-                .map(|c| ((*c).to_owned(), !NOT_YET.contains(c)))
+                .map(|c| ((*c).to_owned(), true))
                 .collect(),
         )
     }
@@ -68,5 +66,32 @@ impl AgreementDesk for FakeDesk {
 
     async fn gate_view(&self, context: &Reference) -> Result<Vec<GatePosition>> {
         self.do_gate_view(context)
+    }
+
+    async fn cancel(
+        &self,
+        id: &Reference,
+        positions: Option<Vec<PositionId>>,
+        reason: CancelReason,
+    ) -> Result<Agreement> {
+        self.do_cancel(id, positions.as_deref(), &reason)
+    }
+
+    async fn fulfil(
+        &self,
+        id: &Reference,
+        positions: Vec<PositionId>,
+        evidence: Option<Reference>,
+    ) -> Result<Agreement> {
+        self.do_fulfil(id, &positions, evidence.as_ref())
+    }
+
+    async fn object(
+        &self,
+        id: &Reference,
+        positions: Option<Vec<PositionId>>,
+        reason: MultilineText,
+    ) -> Result<Vec<Objection>> {
+        self.do_object(id, positions.as_deref(), &reason)
     }
 }
