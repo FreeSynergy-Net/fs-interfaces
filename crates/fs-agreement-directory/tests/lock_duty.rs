@@ -28,12 +28,10 @@ fn the_provider_holds_but_the_issuer_of_a_voucher_does() {
 }
 
 #[test]
-fn issued_kinds_are_data_and_can_grow() {
-    let mut kinds = IssuedKinds::standard();
+fn issued_kinds_are_data() {
+    let kinds = IssuedKinds::standard();
     assert!(kinds.contains(&iri("fs:Voucher")));
     assert!(!kinds.contains(&iri("fs:Ticket")));
-    assert!(kinds.register(iri("fs:Coupon")));
-    assert!(!kinds.register(iri("fs:Coupon")));
 }
 
 #[test]

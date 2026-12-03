@@ -3,9 +3,9 @@
 //! Pattern: Template method (the rules of one group, each one a few checks through the trait and the hooks of the
 //! fixture; a hook that is missing SKIPS the rule).
 
-use super::cx::{Cx, ids, key, plus};
+use super::cx::{Cx, far, ids, key, plus};
 use super::scenes_locks as scenes;
-use crate::agreements_v1::{AgreementState, BasicValue, Clash, Error, PersonRef};
+use crate::agreements_v1::{AgreementState, BasicValue, Clash, Error, PersonRef, Problem};
 use crate::sample::build::{iri, person, pieces};
 
 pub(super) async fn rules(cx: &mut Cx<'_>) {
@@ -13,6 +13,42 @@ pub(super) async fn rules(cx: &mut Cx<'_>) {
     keys(cx, &s, &b).await;
     all_or_nothing(cx, &s, &b).await;
     window(cx, &s, &b).await;
+    lock_duty(cx, &s, &b).await;
+}
+
+/// A position with a thing needs its lock: the sender at `offer`, the decider at `accept` (draft 2.2 step 1, R5).
+async fn lock_duty(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
+    let d = cx.draft("duty", b, scenes::swap(s, b));
+    let ds = cx.desk(s);
+    let Ok(offer) = ds
+        .prepare(
+            &iri("https://market.example/"),
+            d.clone(),
+            &d.offer.canonical(),
+        )
+        .await
+    else {
+        return cx.ensure(false, "duty: setup, the swap is prepared");
+    };
+    let r = ds.offer(&offer, Vec::new()).await;
+    cx.ensure(
+        matches!(r, Err(Error::Invalid(p)) if p.contains(&Problem::Field("hold"))),
+        "duty: an offer without the locks of the sender is Invalid(hold)",
+    );
+    let Some(sent) = cx
+        .offered_until("duty-b", s, b, scenes::swap(s, b), far())
+        .await
+    else {
+        return;
+    };
+    let Some(a) = cx.get(&sent, b).await else {
+        return;
+    };
+    let r = cx.desk(b).accept(&sent.offer, a.revision, Vec::new()).await;
+    cx.ensure(
+        matches!(r, Err(Error::Invalid(p)) if p.contains(&Problem::Field("hold"))),
+        "duty: an accept without the locks of the decider is Invalid(hold)",
+    );
 }
 
 async fn keys(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
@@ -135,10 +171,9 @@ async fn window(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
     else {
         return;
     };
+    let seen = cx.get(&d, b).await;
     cx.ensure(
-        cx.get(&d, b)
-            .await
-            .is_some_and(|a| a.state == AgreementState::Accepted),
+        seen.is_some_and(|a| a.state == AgreementState::Accepted),
         "accept: a lock that lasts an hour carries the accept",
     );
     let Some(d) = cx

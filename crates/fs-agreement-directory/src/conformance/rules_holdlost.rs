@@ -87,9 +87,10 @@ async fn whole_and_dropped(
             .is_ok_and(|v| v.entries.len() == 2),
         "holdlost: it happens once (a later sweep adds nothing)",
     );
-    if let Some(e) = cx.fx.deliver(&d.offer) {
-        cx.ensure(e.seq == 2, "holdlost: only the cancellation is delivered");
-    }
+    let Some(e) = cx.fx.deliver(&d.offer) else {
+        return cx.skip("holdlost: the provider cannot deliver");
+    };
+    cx.ensure(e.seq == 2, "holdlost: only the cancellation is delivered");
 }
 
 /// Delivered in time: the deadline is gone; W1b fails the confirm and cancels as a whole, never in parts.
@@ -125,16 +126,17 @@ async fn after_delivery(
         matches!(r, Err(Error::Invalid(_))),
         "holdlost: HoldLost is only a whole, a list of positions is Invalid",
     );
-    let first = cx.fx.deliver(&d.offer);
+    let Some(first) = cx.fx.deliver(&d.offer) else {
+        return cx.skip("holdlost: the provider cannot deliver");
+    };
     cx.ensure(
-        first.is_some_and(|e| e.kind == OutboxKind::Accept),
+        first.kind == OutboxKind::Accept,
         "holdlost: the accept is delivered first",
     );
     cx.fx.advance(2 * HOUR);
+    let seen = cx.get(&d, s).await;
     cx.ensure(
-        cx.get(&d, s)
-            .await
-            .is_some_and(|a| (1..=4).all(|n| super::cx::is_active(&a, n))),
+        seen.is_some_and(|a| (1..=4).all(|n| super::cx::is_active(&a, n))),
         "holdlost: after the delivery the term of the home is gone (W1b decides)",
     );
     // W1b at the sender: his lock has run out, the confirm fails, he cancels HoldLost as a whole.
@@ -146,10 +148,9 @@ async fn after_delivery(
         sent.is_ok_and(|x| x),
         "holdlost: a confirm that fails makes W1b send the cancellation",
     );
+    let seen = cx.get(&d, s).await;
     cx.ensure(
-        cx.get(&d, s)
-            .await
-            .is_some_and(|a| (1..=4).all(|n| lost(&a, n))),
+        seen.is_some_and(|a| (1..=4).all(|n| lost(&a, n))),
         "holdlost: the cancellation of W1b is a whole too",
     );
     cx.ensure(
@@ -204,6 +205,9 @@ async fn with_fulfilled(
     while let Some(e) = cx.fx.deliver(&d.offer) {
         kinds.push((e.kind.clone(), e.positions));
     }
+    if kinds.is_empty() {
+        return cx.skip("holdlost: the provider cannot deliver");
+    }
     cx.ensure(
         kinds.len() == 3
             && kinds[0].0 == OutboxKind::Accept
@@ -219,10 +223,9 @@ async fn without_lock(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
         return;
     };
     cx.fx.advance(10 * 24 * HOUR);
+    let seen = cx.get(&d, s).await;
     cx.ensure(
-        cx.get(&d, s)
-            .await
-            .is_some_and(|a| (1..=2).all(|n| super::cx::is_active(&a, n))),
+        seen.is_some_and(|a| (1..=2).all(|n| super::cx::is_active(&a, n))),
         "holdlost: without a lock of the sender there is no deadline",
     );
     cx.ensure(

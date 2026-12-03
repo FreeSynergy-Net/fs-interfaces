@@ -226,8 +226,9 @@ async fn cancel_against_fulfil(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
                 matches!(r, Err(Error::Conflict(Clash::WrongState))),
                 "w2b: a fulfil after the cancellation is WrongState (the passage is flagged)",
             );
+            let seen = cx.get(&d, s).await;
             cx.ensure(
-                cx.get(&d, s).await.is_some_and(|a| {
+                seen.is_some_and(|a| {
                     matches!(
                         a.position(ids(&[1])[0]).map(|p| &p.state),
                         Some(PositionState::Cancelled(_))

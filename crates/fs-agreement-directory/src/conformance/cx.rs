@@ -186,8 +186,16 @@ impl<'a> Cx<'a> {
         })
     }
 
-    pub(crate) async fn get(&self, deal: &Deal, who: &PersonRef) -> Option<Agreement> {
-        self.desk(who).get(&deal.offer).await.ok()
+    /// The agreement as `who` sees it. Nothing is a FAILURE of the rule (never a quiet end of the case).
+    pub(crate) async fn get(&mut self, deal: &Deal, who: &PersonRef) -> Option<Agreement> {
+        let got = self.desk(who).get(&deal.offer).await.ok();
+        if got.is_none() {
+            self.report.checked += 1;
+            self.report
+                .failures
+                .push(format!("get: {} is not readable", deal.offer.canonical()));
+        }
+        got
     }
 }
 

@@ -192,8 +192,8 @@ async fn objections(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
         let r = db.object(&d.offer, None, why).await;
         cx.ensure(
             r.as_ref()
-                .is_ok_and(|o| o.len() == 1 && o[0].position == pid(2)),
-            "object: None includes what fell by cascade, not what a party cancelled by name",
+                .is_ok_and(|o| o.len() == 2 && o.iter().any(|x| x.position == pid(2))),
+            "object: None includes what fell by cascade and a foreign cancellation by name",
         );
         let a = cx.get(&d, b).await;
         cx.ensure(

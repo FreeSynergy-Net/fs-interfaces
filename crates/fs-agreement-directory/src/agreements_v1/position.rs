@@ -40,7 +40,15 @@ pub struct Commitment {
 #[non_exhaustive]
 pub enum CancelReason {
     HoldLost,
+    /// A party cancelled, the actor NOT named: what an older home stored (and what a caller may still pass; the
+    /// home then stores `ByPartyOf` with the caller). Nothing says who it was, so an objection needs a list.
     ByParty(MultilineText),
+    /// A party cancelled and the home stored WHO (the caller): an objection only to a foreign one, the holder rule
+    /// tells his own from a foreign one. New calls and stored data use this.
+    ByPartyOf {
+        by: PersonRef,
+        reason: MultilineText,
+    },
     /// Cascade (R3): the position this one hangs on was cancelled.
     Cascade(PositionId),
     /// A voluntary position after the derived state `cancelled` (rule 5 of the draft).

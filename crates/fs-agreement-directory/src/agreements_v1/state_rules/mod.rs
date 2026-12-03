@@ -5,6 +5,7 @@
 //! behind a trait. Only modules and re-exports live here.
 
 mod access;
+mod cancel_origin;
 mod cancel_right;
 mod cascade;
 mod change;
@@ -19,12 +20,14 @@ mod issued_kinds;
 mod linked;
 mod lock_duty;
 mod open_minimum;
+mod origins;
 mod plan_cancel;
 mod plan_fulfil;
 mod plan_object;
 mod protected;
 mod stale_bookings;
 
+pub use cancel_origin::{CancelOrigin, origin_of, stored_cause, stored_reason};
 pub use cancel_right::{AnyParty, CancelRight, OnlyReceiver, cancel_right};
 pub use cascade::cascade;
 pub use change::{Change, apply};

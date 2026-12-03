@@ -5,6 +5,7 @@
 
 use super::issued_kinds::IssuedKinds;
 use crate::agreements_v1::{PersonRef, Position};
+use std::sync::LazyLock;
 
 /// Finds the holder of the lock of a position, or says "not mine" (`None`).
 pub trait HolderRule: Send + Sync {
@@ -50,13 +51,16 @@ pub fn all_holder_rules() -> Vec<Box<dyn HolderRule>> {
     ]
 }
 
+/// The rules, built once.
+static RULES: LazyLock<Vec<Box<dyn HolderRule>>> = LazyLock::new(all_holder_rules);
+
 /// The holder of the lock of this position: the provider, except for an issued thing (its issuer).
 ///
 /// # Panics
 /// Never: the last rule always answers.
 #[must_use]
 pub fn holder_of(pos: &Position) -> &PersonRef {
-    all_holder_rules()
+    RULES
         .iter()
         .find_map(|r| r.holder(pos))
         .expect("the default rule always answers")

@@ -1,7 +1,6 @@
 //! The kinds of things an ISSUER keeps the record of (a voucher): the data behind the holder rule.
 //!
-//! Pattern: Registry - the kinds by IRI; `standard()` loads the data rows, `register` appends a kind (a new kind is
-//! data, not code). Read only after construction.
+//! Pattern: Registry - the kinds by IRI; `standard()` loads the data rows, a new kind is a new data row. Read only after construction.
 
 use crate::agreements_v1::{BasicValue, Reference};
 
@@ -27,15 +26,6 @@ impl IssuedKinds {
             .map(|r| Reference::parse(r).expect("issued kind is a constant"))
             .collect();
         Self { kinds }
-    }
-
-    /// Append a kind; false (and nothing changes) when it is already there.
-    pub fn register(&mut self, kind: Reference) -> bool {
-        if self.contains(&kind) {
-            return false;
-        }
-        self.kinds.push(kind);
-        true
     }
 
     /// Is a thing of this kind issued?

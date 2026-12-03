@@ -173,9 +173,11 @@ async fn undelivered_partial_cancel(
         }),
         "hl-partial: accept AND the earlier partial cancellation are dropped, HoldLost names all four",
     );
-    let first = cx.fx.deliver(&d.offer);
+    let Some(first) = cx.fx.deliver(&d.offer) else {
+        return cx.skip("hl-partial: the provider cannot deliver");
+    };
     cx.ensure(
-        first.is_some_and(|e| e.seq == 3),
+        first.seq == 3,
         "hl-partial: exactly ONE entry is delivered, the HoldLost cancellation",
     );
     let again = cx.fx.deliver(&d.offer);

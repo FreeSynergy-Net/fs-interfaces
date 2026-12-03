@@ -78,7 +78,7 @@ async fn the_fake_desk_passes_every_rule() {
     let report = run_conformance(&FakeFixture(FakeDesk::new())).await;
     assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
     assert!(report.skipped.is_empty(), "skipped: {:#?}", report.skipped);
-    assert!(report.checked >= 60, "only {} checks ran", report.checked);
+    assert!(report.checked >= 205, "only {} checks ran", report.checked);
     assert!(report.is_complete());
 }
 

@@ -3,15 +3,15 @@
 //! Pattern: Specification (pure function).
 
 use super::access::after_accept;
+use super::cancel_origin::origin_of;
 use crate::agreements_v1::{
-    Agreement, CancelReason, Clash, Error, PersonRef, Position, PositionId, PositionState, Problem,
-    Result,
+    Agreement, Clash, Error, PersonRef, Position, PositionId, PositionState, Problem, Result,
 };
 
 /// The positions `who` objects to. The counterparty may object to a `Fulfilled` position it did not fulfil itself and
 /// to a `Cancelled` one. An objection changes no state, so it also works on a `fulfilled` agreement. `None` = all
-/// positions he may object to; a cancellation by a party (`ByParty`) is then NOT included, because the position does
-/// not say who cancelled (open card in the report): it needs an explicit list.
+/// positions he may object to; a cancellation by a party whose actor the position does not say (an old `ByParty`) is
+/// then NOT included: it needs an explicit list. His own cancellation (`ByPartyOf` with his id) is nothing to object to.
 ///
 /// # Errors
 /// `NotFound` (a stranger), `Conflict(WrongState)` (a listed `Active` position, his own fulfilment, or an agreement before accept),
@@ -56,7 +56,6 @@ fn open_to(p: &Position, who: &PersonRef, listed: bool) -> bool {
     match &p.state {
         PositionState::Active => false,
         PositionState::Fulfilled { by, .. } => by.id != who.id,
-        PositionState::Cancelled(CancelReason::ByParty(_)) => listed,
-        PositionState::Cancelled(_) => true,
+        PositionState::Cancelled(why) => origin_of(why).objectable(why, who, listed),
     }
 }

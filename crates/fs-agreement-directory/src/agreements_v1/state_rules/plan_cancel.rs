@@ -4,6 +4,7 @@
 //! transaction).
 
 use super::access::after_accept;
+use super::cancel_origin::{origin_of, stored_reason};
 use super::cancel_right::cancel_right;
 use super::cascade::cascade;
 use super::change::Change;
@@ -23,7 +24,7 @@ const CAP: &str = "agreement.cancel";
 ///
 /// # Errors
 /// `NotFound` (a stranger), `Conflict(WrongState)`, `Invalid` (`Cascade`/`AgreementCancelled` as a reason: only the
-/// home sets them; an empty or unknown list), `Forbidden(NotReceiver)`, `Forbidden(NotParty)` (`HoldLost` from the decider), `Conflict(Linked)`. Nothing changes then.
+/// home sets them; `ByPartyOf` naming someone else; an empty or unknown list), `Forbidden(NotReceiver)`, `Forbidden(NotParty)` (`HoldLost` from the decider), `Conflict(Linked)`. Nothing changes then.
 pub fn plan_cancel(
     agreement: &Agreement,
     who: &PersonRef,
@@ -31,17 +32,14 @@ pub fn plan_cancel(
     reason: &CancelReason,
 ) -> Result<Vec<Change>> {
     after_accept(agreement, who)?;
-    if matches!(
-        reason,
-        CancelReason::Cascade(_) | CancelReason::AgreementCancelled
-    ) {
-        return Err(Error::Invalid(vec![Problem::Field("reason")]));
-    }
-    if list.is_some() && *reason == CancelReason::HoldLost {
+    // Only the home sets `Cascade`/`AgreementCancelled` (`stored_reason`); the home stores WHO cancelled.
+    let stored = stored_reason(reason, who)?;
+    let origin = origin_of(reason);
+    if list.is_some() && origin.whole_only() {
         // `HoldLost` is the end of the agreement's promise as a whole (draft 2.2): never a part.
         return Err(Error::Invalid(vec![Problem::Field("positions")]));
     }
-    if *reason == CancelReason::HoldLost && who.id != agreement.by.id {
+    if origin.sender_only() && who.id != agreement.by.id {
         // Only the sender (W1b) may send `HoldLost`; the decider could disguise his own cancellation as foreign
         // or machine-made (the holder rule, an objection with `None`).
         return Err(Error::Forbidden {
@@ -54,7 +52,7 @@ pub fn plan_cancel(
         None => unprotected_active(all),
         Some(ids) => listed(all, who, ids)?,
     };
-    let mut changes: Vec<Change> = direct.iter().map(|id| to(*id, reason.clone())).collect();
+    let mut changes: Vec<Change> = direct.iter().map(|id| to(*id, stored.clone())).collect();
     let mut gone = direct;
     let falling = cascade(all, &gone);
     for id in &falling {

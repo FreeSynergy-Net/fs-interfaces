@@ -72,8 +72,9 @@ pub trait AgreementDesk: Send + Sync {
         Err(Error::unsupported("agreement.offer"))
     }
 
-    /// The sender's outbox state of the offer and the outgoing activities of the agreement, in `seq` order. Only the
-    /// sender (the home never shows `Prepared`); others get `NotFound`.
+    /// The sender's outbox state of the offer and the outgoing activities of the agreement, in `seq` order. Both
+    /// parties read the entries; `state` is `Some` only for the sender (the home never shows `Prepared`); a stranger
+    /// gets `NotFound`.
     async fn outbox(&self, _offer: &Reference) -> Result<OutboxView> {
         Err(Error::unsupported("agreement.read"))
     }
