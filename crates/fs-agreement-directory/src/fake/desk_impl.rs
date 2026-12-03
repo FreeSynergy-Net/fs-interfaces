@@ -5,8 +5,8 @@
 use super::state::FakeDesk;
 use crate::agreements_v1::{
     Agreement, AgreementDesk, AgreementDraft, AgreementQuery, CAPABILITIES, CancelReason,
-    Capabilities, GatePosition, HoldClaim, MultilineText, Objection, Page, PageCursor, PositionId,
-    Reference, Result, Revision,
+    Capabilities, GatePosition, HoldClaim, MultilineText, Objection, OutboxView, Page, PageCursor,
+    PositionId, Reference, Result, Revision,
 };
 use async_trait::async_trait;
 
@@ -45,6 +45,14 @@ impl AgreementDesk for FakeDesk {
 
     async fn offer(&self, offer: &Reference, holds: Vec<HoldClaim>) -> Result<()> {
         self.do_offer(offer, holds)
+    }
+
+    async fn discard(&self, offer: &Reference) -> Result<()> {
+        self.do_discard(offer)
+    }
+
+    async fn outbox(&self, offer: &Reference) -> Result<OutboxView> {
+        self.do_outbox(offer)
     }
 
     async fn accept(

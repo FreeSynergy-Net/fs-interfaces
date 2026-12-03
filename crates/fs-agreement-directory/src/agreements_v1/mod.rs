@@ -5,7 +5,7 @@
 //! State (`PositionState`, `AgreementState`, `OutboxState`), Specification (the pure checks in `rules`).
 //!
 //! Files (each <= 300 lines): `position.rs` (Role, Position, states), `agreement.rs` (Agreement, Objection,
-//! outbox state), `draft.rs` (what a caller hands over), `release.rs` (`ReleaseReason`), `terms_check.rs`
+//! outbox state), `draft.rs` (what a caller hands over), `release.rs` (`ReleaseReason`), `outbox.rs` (`OutboxEntry`, `OutboxView`), `terms_check.rs`
 //! (`TermsCheck`: R6), `rules.rs` (R1, R2, R5 structure, third party), `rules_prices.rs` (adjustments, payment terms), `check_draft` in `rules.rs`, `desk.rs` (the trait), `state_rules/`.
 //!
 //! Rules of the contract:
@@ -23,6 +23,7 @@
 mod agreement;
 mod desk;
 mod draft;
+mod outbox;
 mod position;
 mod position_rules;
 mod release;
@@ -34,6 +35,7 @@ mod terms_check;
 pub use agreement::*;
 pub use desk::*;
 pub use draft::*;
+pub use outbox::*;
 pub use position::*;
 pub use position_rules::{Rule, all as all_rules};
 pub use release::*;

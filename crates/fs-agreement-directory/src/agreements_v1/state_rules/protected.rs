@@ -15,3 +15,12 @@ pub fn is_protected(pos: &Position, all: &[Position]) -> bool {
                 .any(|p| p.id == *id && matches!(p.state, PositionState::Fulfilled { .. }))
         })
 }
+
+/// The numbers of the `Active` positions that are not protected (R3a), in order: what a sweeping cancellation takes.
+#[must_use]
+pub fn unprotected_active(all: &[Position]) -> Vec<crate::agreements_v1::PositionId> {
+    all.iter()
+        .filter(|p| p.state == PositionState::Active && !is_protected(p, all))
+        .map(|p| p.id)
+        .collect()
+}

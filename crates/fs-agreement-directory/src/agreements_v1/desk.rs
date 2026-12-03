@@ -4,7 +4,7 @@
 
 use super::{
     Agreement, AgreementDraft, AgreementQuery, CancelReason, Error, GatePosition, Objection,
-    PositionId, Result,
+    OutboxView, PositionId, Result,
 };
 use async_trait::async_trait;
 use fs_proposal_directory::proposals_v1::shared::{
@@ -63,6 +63,19 @@ pub trait AgreementDesk: Send + Sync {
     /// and no lock here is `Invalid`.
     async fn offer(&self, _offer: &Reference, _holds: Vec<HoldClaim>) -> Result<()> {
         Err(Error::unsupported("agreement.offer"))
+    }
+
+    /// Drop a prepared offer that was never sent (`Prepared` -> `Discarded`), e.g. after a lock of W1a failed
+    /// (the sender releases the locks he got with `NotSent`). Only the sender; a second call is a success; a sent
+    /// offer is `Conflict(WrongState)`. A new try is a new `prepare` with a new token.
+    async fn discard(&self, _offer: &Reference) -> Result<()> {
+        Err(Error::unsupported("agreement.offer"))
+    }
+
+    /// The sender's outbox state of the offer and the outgoing activities of the agreement, in `seq` order. Only the
+    /// sender (the home never shows `Prepared`); others get `NotFound`.
+    async fn outbox(&self, _offer: &Reference) -> Result<OutboxView> {
+        Err(Error::unsupported("agreement.read"))
     }
 
     /// Accept as the decider (only a human, own session): all positions become `Active`. `StaleRevision` on an

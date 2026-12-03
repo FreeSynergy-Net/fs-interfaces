@@ -5,8 +5,8 @@
 
 use super::state::FakeDesk;
 use crate::agreements_v1::{
-    Agreement, BasicValue, CancelReason, Error, MultilineText, Objection, PersonRef, PositionId,
-    Reference, Result, Utc, apply, plan_cancel, plan_fulfil, plan_object,
+    Agreement, BasicValue, CancelReason, Error, MultilineText, Objection, OutboxKind, PersonRef,
+    PositionId, Reference, Result, Utc, apply, plan_cancel, plan_fulfil, plan_object,
 };
 
 impl FakeDesk {
@@ -21,7 +21,18 @@ impl FakeDesk {
         let a = g.agreement_by_id_mut(id).ok_or(Error::NotFound)?;
         let changes = plan_cancel(a, &me, positions, reason)?;
         apply(a, &changes);
-        Ok(a.clone())
+        let (offer, done) = (a.offer.clone(), a.clone());
+        // R9: step 3 is the transaction (states + outbox), step 4 frees the bookings; a crash in between is cleaned
+        // at the next start (draft 2.4).
+        let ids: Vec<PositionId> = changes.iter().map(|c| c.position).collect();
+        if !ids.is_empty() {
+            g.push_entry(&offer, OutboxKind::Cancel(reason.clone()), ids.clone());
+            if std::mem::take(&mut g.crash_before_release) {
+                return Ok(done);
+            }
+            g.release_bookings(&offer, &ids);
+        }
+        Ok(done)
     }
 
     pub(crate) fn do_fulfil(
@@ -35,7 +46,12 @@ impl FakeDesk {
         let a = g.agreement_by_id_mut(id).ok_or(Error::NotFound)?;
         let changes = plan_fulfil(a, &me, positions, evidence)?;
         apply(a, &changes);
-        Ok(a.clone())
+        let (offer, done) = (a.offer.clone(), a.clone());
+        if !changes.is_empty() {
+            let ids = changes.iter().map(|c| c.position).collect();
+            g.push_entry(&offer, OutboxKind::Fulfil, ids);
+        }
+        Ok(done)
     }
 
     pub(crate) fn do_object(

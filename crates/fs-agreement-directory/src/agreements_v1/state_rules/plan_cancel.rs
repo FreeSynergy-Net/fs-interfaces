@@ -9,7 +9,7 @@ use super::cascade::cascade;
 use super::change::Change;
 use super::derive::derive_state;
 use super::linked::linked;
-use super::protected::is_protected;
+use super::protected::unprotected_active;
 use crate::agreements_v1::{
     Agreement, AgreementState, CancelReason, Clash, Denied, Error, PersonRef, Position, PositionId,
     PositionState, Problem, Result, Role,
@@ -36,6 +36,10 @@ pub fn plan_cancel(
         CancelReason::Cascade(_) | CancelReason::AgreementCancelled
     ) {
         return Err(Error::Invalid(vec![Problem::Field("reason")]));
+    }
+    if list.is_some() && *reason == CancelReason::HoldLost {
+        // `HoldLost` is the end of the agreement's promise as a whole (draft 2.2): never a part.
+        return Err(Error::Invalid(vec![Problem::Field("positions")]));
     }
     let all = &agreement.positions;
     let direct = match list {
@@ -69,13 +73,6 @@ fn to(position: PositionId, why: CancelReason) -> Change {
 
 fn by_id(all: &[Position], id: PositionId) -> Option<&Position> {
     all.iter().find(|p| p.id == id)
-}
-
-fn unprotected_active(all: &[Position]) -> Vec<PositionId> {
-    all.iter()
-        .filter(|p| p.state == PositionState::Active && !is_protected(p, all))
-        .map(|p| p.id)
-        .collect()
 }
 
 /// The listed `Active` positions `who` may cancel; checks everything before anything is planned.

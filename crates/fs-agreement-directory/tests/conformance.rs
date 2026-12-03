@@ -5,6 +5,7 @@ use async_trait::async_trait;
 use fs_agreement_directory::agreements_v1::*;
 use fs_agreement_directory::conformance::{ConformanceFixture, run_conformance};
 use fs_agreement_directory::fake::FakeDesk;
+use fs_proposal_directory::proposals_v1::IntentQuantity;
 
 struct FakeFixture(FakeDesk);
 
@@ -14,6 +15,31 @@ impl ConformanceFixture for FakeFixture {
     }
     fn set_minimum(&self, intent: &Reference, minimum: &Measure) -> bool {
         self.0.set_minimum(intent.clone(), minimum.clone());
+        true
+    }
+    fn set_capacity(&self, intent: &Reference, capacity: &Measure) -> bool {
+        self.0.set_capacity(intent.clone(), capacity.clone());
+        true
+    }
+    fn now(&self) -> Option<Utc> {
+        Some(self.0.now())
+    }
+    fn advance(&self, seconds: i64) -> bool {
+        self.0.advance(seconds);
+        true
+    }
+    fn deliver(&self, offer: &Reference) -> Option<OutboxEntry> {
+        self.0.deliver_next(offer)
+    }
+    fn quantity(&self) -> Option<Box<dyn IntentQuantity>> {
+        Some(Box::new(self.0.quantity()))
+    }
+    fn crash_before_release_once(&self) -> bool {
+        self.0.crash_before_release_once();
+        true
+    }
+    fn restart(&self) -> bool {
+        self.0.restart();
         true
     }
 }

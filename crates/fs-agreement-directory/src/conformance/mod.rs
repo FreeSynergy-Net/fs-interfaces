@@ -1,4 +1,4 @@
-//! Conformance rules of `agreements` (the states, step M1c-2a), runnable against any provider (the fake, later the
+//! Conformance rules of `agreements` (the states M1c-2a, the locks M1c-2b), runnable against any provider (the fake, later the
 //! module `agreement`).
 //!
 //! Pattern: Template method (a fixed list of rules, each one checked against the `AgreementDesk` under test).
@@ -11,18 +11,29 @@
 //! Files (each <= 300 lines): `fixture.rs`, `cx.rs` (report, helpers), `scenes.rs` (the position lists), then one
 //! file per group of rules: `rules_draft.rs` (R1, R2, R5, R6, K4, K7), `rules_state.rs` (R7, voluntary),
 //! `rules_cancel.rs` (rights per role, R3, R3a, R4, idempotent cancel), `rules_fulfil.rs` (fulfil, objection).
-//! Not here: locks (`reservation`), the outbox (M1c-2b).
+//! M1c-2b: `holder.rs` (the holder side of W1a-W1g, with the stand-in `FakeReservations`), `scenes_locks.rs`, `rules_keys.rs`
+//! (keys, all or nothing, window), `rules_outbox.rs` (order, `Discarded`, calls at the same time, cancel against
+//! fulfil), `rules_holdlost.rs`, `rules_holder.rs` (holder rule, voucher, K-F3-2), `rules_r5.rs` (R5 cases 2-4), `rules_cleanup.rs` (2.4).
+//! The hooks beyond `desk` are optional in the fixture: a rule that needs one is SKIPPED, never passed.
 
 #![allow(clippy::too_many_lines, clippy::many_single_char_names)]
 
 mod cx;
 mod fixture;
+mod holder;
 mod rules_cancel;
+mod rules_cleanup;
 mod rules_draft;
 mod rules_fulfil;
+mod rules_holder;
+mod rules_holdlost;
+mod rules_keys;
+mod rules_outbox;
+mod rules_r5;
 mod rules_state;
 mod run;
 mod scenes;
+mod scenes_locks;
 
 pub use cx::Report;
 pub use fixture::ConformanceFixture;
