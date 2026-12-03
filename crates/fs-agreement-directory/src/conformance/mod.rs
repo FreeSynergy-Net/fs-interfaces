@@ -13,7 +13,7 @@
 //! `rules_cancel.rs` (rights per role, R3, R3a, R4, idempotent cancel), `rules_fulfil.rs` (fulfil, objection).
 //! M1c-2b: `holder.rs` (the holder side of W1a-W1g, with the stand-in `FakeReservations`), `scenes_locks.rs`, `rules_keys.rs`
 //! (keys, all or nothing, window), `rules_outbox.rs` (order, `Discarded`, calls at the same time, cancel against
-//! fulfil), `rules_holdlost.rs`, `rules_holder.rs` (holder rule, voucher, K-F3-2), `rules_r5.rs` (R5 cases 2-4), `rules_cleanup.rs` (2.4).
+//! fulfil), `rules_holdlost.rs`, `rules_issuer.rs` (issuer lock, `HoldLost` of the undelivered, the caller, the outbox for both), `rules_holder.rs` (holder rule, voucher, K-F3-2), `rules_r5.rs` (R5 cases 2-4), `rules_cleanup.rs` (2.4).
 //! The hooks beyond `desk` are optional in the fixture: a rule that needs one is SKIPPED, never passed.
 
 #![allow(clippy::too_many_lines, clippy::many_single_char_names)]
@@ -27,6 +27,7 @@ mod rules_draft;
 mod rules_fulfil;
 mod rules_holder;
 mod rules_holdlost;
+mod rules_issuer;
 mod rules_keys;
 mod rules_outbox;
 mod rules_r5;

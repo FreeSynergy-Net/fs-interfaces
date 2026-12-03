@@ -60,12 +60,14 @@ async fn order(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
         "outbox: a partial cancel names its cascade in the SAME entry",
     );
     cx.ensure(
-        view.state == OutboxState::Sent,
+        view.state == Some(OutboxState::Sent),
         "outbox: a sent offer is Sent",
     );
     cx.ensure(
-        db.outbox(&d.offer).await.is_err(),
-        "outbox: only the sender reads it (the home never shows his state)",
+        db.outbox(&d.offer)
+            .await
+            .is_ok_and(|v| v.state.is_none() && v.entries == view.entries),
+        "outbox: the decider reads the same entries, but never the state of the sender's offer",
     );
     let mut got = Vec::new();
     while let Some(e) = cx.fx.deliver(&d.offer) {
@@ -111,7 +113,7 @@ async fn discarded(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
     cx.ensure(
         ds.outbox(&draft.offer)
             .await
-            .is_ok_and(|v| v.state == OutboxState::Discarded),
+            .is_ok_and(|v| v.state == Some(OutboxState::Discarded)),
         "w1a: the entry in the outbox is Discarded",
     );
     cx.ensure(
@@ -145,7 +147,7 @@ async fn discarded(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
     cx.ensure(
         ds.outbox(&again.offer)
             .await
-            .is_ok_and(|v| v.state == OutboxState::Sent),
+            .is_ok_and(|v| v.state == Some(OutboxState::Sent)),
         "w1a: the new one is Sent",
     );
     cx.ensure(

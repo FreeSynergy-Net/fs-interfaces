@@ -5,7 +5,7 @@
 use super::cx::{Cx, Report};
 use super::{
     ConformanceFixture, rules_cancel, rules_cleanup, rules_draft, rules_fulfil, rules_holder,
-    rules_holdlost, rules_keys, rules_outbox, rules_r5, rules_state,
+    rules_holdlost, rules_issuer, rules_keys, rules_outbox, rules_r5, rules_state,
 };
 
 /// Run ALL rules against the provider.
@@ -18,6 +18,7 @@ pub async fn run_conformance(fixture: &dyn ConformanceFixture) -> Report {
     rules_keys::rules(&mut cx).await;
     rules_outbox::rules(&mut cx).await;
     rules_holdlost::rules(&mut cx).await;
+    rules_issuer::rules(&mut cx).await;
     rules_holder::rules(&mut cx).await;
     rules_r5::rules(&mut cx).await;
     rules_cleanup::rules(&mut cx).await;

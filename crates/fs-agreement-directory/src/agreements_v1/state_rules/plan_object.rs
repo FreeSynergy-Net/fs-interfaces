@@ -4,8 +4,8 @@
 
 use super::access::after_accept;
 use crate::agreements_v1::{
-    Agreement, CancelReason, Clash, Denied, Error, PersonRef, Position, PositionId, PositionState,
-    Problem, Result,
+    Agreement, CancelReason, Clash, Error, PersonRef, Position, PositionId, PositionState, Problem,
+    Result,
 };
 
 /// The positions `who` objects to. The counterparty may object to a `Fulfilled` position it did not fulfil itself and
@@ -14,8 +14,8 @@ use crate::agreements_v1::{
 /// not say who cancelled (open card in the report): it needs an explicit list.
 ///
 /// # Errors
-/// `NotFound` (a stranger), `Conflict(WrongState)` (a listed `Active` position or an agreement before accept),
-/// `Invalid` (empty or unknown list), `Forbidden(NotParty)` (the position is his own fulfilment). Nothing happens then.
+/// `NotFound` (a stranger), `Conflict(WrongState)` (a listed `Active` position, his own fulfilment, or an agreement before accept),
+/// `Invalid` (empty or unknown list). Nothing happens then.
 pub fn plan_object(
     agreement: &Agreement,
     who: &PersonRef,
@@ -42,10 +42,8 @@ pub fn plan_object(
             return Err(Error::Conflict(Clash::WrongState));
         }
         if !open_to(p, who, true) {
-            return Err(Error::Forbidden {
-                capability: "agreement.object",
-                why: Denied::NotParty,
-            });
+            // His own fulfilment: he IS a party, there is only nothing to object to (like `Active`).
+            return Err(Error::Conflict(Clash::WrongState));
         }
         if !out.contains(id) {
             out.push(*id);

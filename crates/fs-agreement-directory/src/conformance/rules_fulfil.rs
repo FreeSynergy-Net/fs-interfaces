@@ -139,14 +139,8 @@ async fn objections(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef) {
         let _ = ds.fulfil(&d.offer, ids(&[1]), Some(evidence("p2"))).await;
         let r = ds.object(&d.offer, Some(ids(&[1])), why.clone()).await;
         cx.ensure(
-            matches!(
-                r,
-                Err(Error::Forbidden {
-                    why: Denied::NotParty,
-                    ..
-                })
-            ),
-            "object: nobody objects to his own fulfilment",
+            r == Err(Error::Conflict(Clash::WrongState)),
+            "object: nobody objects to his own fulfilment (he is a party, there is nothing to object to)",
         );
         let r = db.object(&d.offer, Some(ids(&[2])), why.clone()).await;
         cx.ensure(

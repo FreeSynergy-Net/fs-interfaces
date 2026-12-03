@@ -136,7 +136,7 @@ fn hold_lost_needs_a_deadline_an_undelivered_accept_and_something_to_cancel() {
     assert!(plan_hold_lost(&a, Utc::from_millis(999), false).is_none());
     assert!(plan_hold_lost(&a, past, true).is_none());
     let plan = plan_hold_lost(&a, past, false).unwrap();
-    assert!(plan.drop_accept && plan.changes.len() == 1);
+    assert!(plan.drop_undelivered && plan.changes.len() == 1);
     a.positions[0].commitment.hold_until = None;
     assert!(plan_hold_lost(&a, past, false).is_none());
 }

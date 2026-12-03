@@ -3,7 +3,7 @@
 //! Pattern: State (`Delivery`) + Value object (`OutboxEntry`, `OutboxView`). Additive: `Agreement` itself did not
 //! change, the outbox is read through its own trait method.
 
-use super::{CancelReason, OutboxState, PositionId};
+use super::{CancelReason, OutboxState, PositionId, Reference};
 
 /// What an entry carries (the activities of the draft 3.8).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,7 +29,10 @@ pub enum Delivery {
 
 /// One outgoing activity of an agreement.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct OutboxEntry {
+    /// The id of the activity: the receiver drops doubles by it (draft 2.2).
+    pub id: Reference,
     /// 1, 2, 3 ... per agreement, never reused.
     pub seq: u64,
     pub kind: OutboxKind,
@@ -37,9 +40,40 @@ pub struct OutboxEntry {
     pub delivery: Delivery,
 }
 
-/// What the sender reads: the state of his `OfferAgreement` in his outbox and the entries of the agreement.
+impl OutboxEntry {
+    /// An entry.
+    #[must_use]
+    pub fn new(
+        id: Reference,
+        seq: u64,
+        kind: OutboxKind,
+        positions: Vec<PositionId>,
+        delivery: Delivery,
+    ) -> Self {
+        Self {
+            id,
+            seq,
+            kind,
+            positions,
+            delivery,
+        }
+    }
+}
+
+/// What a party reads: the entries of the outbox of the HOME (both parties may read them) and, for the sender
+/// only, the state of his `OfferAgreement`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct OutboxView {
-    pub state: OutboxState,
+    /// `Some` only for the sender; the decider never sees it.
+    pub state: Option<OutboxState>,
     pub entries: Vec<OutboxEntry>,
+}
+
+impl OutboxView {
+    /// A view.
+    #[must_use]
+    pub fn new(state: Option<OutboxState>, entries: Vec<OutboxEntry>) -> Self {
+        Self { state, entries }
+    }
 }

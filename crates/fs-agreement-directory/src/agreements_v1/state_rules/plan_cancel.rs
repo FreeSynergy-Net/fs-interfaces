@@ -23,7 +23,7 @@ const CAP: &str = "agreement.cancel";
 ///
 /// # Errors
 /// `NotFound` (a stranger), `Conflict(WrongState)`, `Invalid` (`Cascade`/`AgreementCancelled` as a reason: only the
-/// home sets them; an empty or unknown list), `Forbidden(NotReceiver)`, `Conflict(Linked)`. Nothing changes then.
+/// home sets them; an empty or unknown list), `Forbidden(NotReceiver)`, `Forbidden(NotParty)` (`HoldLost` from the decider), `Conflict(Linked)`. Nothing changes then.
 pub fn plan_cancel(
     agreement: &Agreement,
     who: &PersonRef,
@@ -40,6 +40,14 @@ pub fn plan_cancel(
     if list.is_some() && *reason == CancelReason::HoldLost {
         // `HoldLost` is the end of the agreement's promise as a whole (draft 2.2): never a part.
         return Err(Error::Invalid(vec![Problem::Field("positions")]));
+    }
+    if *reason == CancelReason::HoldLost && who.id != agreement.by.id {
+        // Only the sender (W1b) may send `HoldLost`; the decider could disguise his own cancellation as foreign
+        // or machine-made (the holder rule, an objection with `None`).
+        return Err(Error::Forbidden {
+            capability: CAP,
+            why: Denied::NotParty,
+        });
     }
     let all = &agreement.positions;
     let direct = match list {

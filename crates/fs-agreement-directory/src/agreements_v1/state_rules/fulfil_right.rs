@@ -2,6 +2,7 @@
 //!
 //! Pattern: Strategy - one object per way to be allowed; a position may be fulfilled when ANY of them allows it.
 
+use super::holder_rule::holder_of;
 use crate::agreements_v1::{Action, PersonRef, Position, Reference, Role};
 
 /// May `who` fulfil this position, with this `evidence` (or none)?
@@ -35,13 +36,16 @@ impl FulfilRight for ByProviderService {
     }
 }
 
-/// The provider, with evidence, of a service or a use WITH a thing, only as the holder of the lock and with a
+/// The HOLDER of the lock (`holder_of`), with evidence, of a service or a use WITH a thing, only with a
 /// `time.end` (the lock ends there, case 4 of R5).
 pub struct ByProviderHolder;
 
 impl FulfilRight for ByProviderHolder {
     fn allows(&self, pos: &Position, who: &PersonRef, evidence: Option<&Reference>) -> bool {
-        provider_with_evidence(pos, who, evidence)
+        evidence.is_some()
+            && holder_of(pos).id == who.id
+            && pos.role == Role::Primary
+            && matches!(pos.commitment.action, Action::DeliverService | Action::Use)
             && pos.commitment.resource.is_some()
             && pos.commitment.hold.is_some()
             && pos

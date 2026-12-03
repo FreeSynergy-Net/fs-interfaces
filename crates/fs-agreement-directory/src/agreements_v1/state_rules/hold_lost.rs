@@ -6,14 +6,20 @@
 use super::change::Change;
 use super::hold::min_unconfirmed_hold_until;
 use super::protected::unprotected_active;
-use crate::agreements_v1::{Agreement, AgreementState, CancelReason, PositionState, Utc};
+use crate::agreements_v1::{
+    Agreement, AgreementState, CancelReason, PositionId, PositionState, Utc,
+};
 
-/// The result: the undelivered `AcceptAgreement` is dropped (nothing is `Fulfilled`) and these positions fall.
+/// The result: everything not yet delivered is dropped (nothing is `Fulfilled`) and these positions fall.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HoldLostPlan {
-    /// Drop the not yet delivered `AcceptAgreement`. `false` when a position is `Fulfilled`: the outbox delivers
-    /// accept and fulfilment first, then the cancellation (F4c).
-    pub drop_accept: bool,
+    /// Drop ALL not yet delivered entries of the agreement (the accept, and a partial cancellation made before the
+    /// delivery: accept comes before cancel). `false` when a position is `Fulfilled`: the outbox delivers accept
+    /// and fulfilment first, then the cancellation (F4c).
+    pub drop_undelivered: bool,
+    /// The positions `CancelAgreement(HoldLost)` names: the ones that fall now and, with `drop_undelivered`, also
+    /// every position cancelled before (its own entry was dropped).
+    pub announce: Vec<PositionId>,
     /// ALL `Active` positions that are not protected (R3a), at once; never a part.
     pub changes: Vec<Change>,
 }
@@ -29,7 +35,7 @@ pub fn plan_hold_lost(
     if accept_delivered || agreement.state != AgreementState::Accepted {
         return None;
     }
-    let deadline = min_unconfirmed_hold_until(&agreement.positions, &agreement.by, &[])?;
+    let deadline = min_unconfirmed_hold_until(&agreement.positions, &agreement.by)?;
     if now < deadline {
         return None;
     }
@@ -47,8 +53,19 @@ pub fn plan_hold_lost(
         .positions
         .iter()
         .any(|p| matches!(p.state, PositionState::Fulfilled { .. }));
+    let mut announce: Vec<PositionId> = changes.iter().map(|c| c.position).collect();
+    if !fulfilled {
+        let before = agreement
+            .positions
+            .iter()
+            .filter(|p| matches!(p.state, PositionState::Cancelled(_)))
+            .map(|p| p.id);
+        announce.extend(before);
+        announce.sort();
+    }
     Some(HoldLostPlan {
-        drop_accept: !fulfilled,
+        drop_undelivered: !fulfilled,
+        announce,
         changes,
     })
 }

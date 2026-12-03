@@ -33,20 +33,19 @@ impl Inner {
                 continue;
             };
             apply(&mut self.agreements[i], &plan.changes);
-            if plan.drop_accept {
+            if plan.drop_undelivered {
                 for (o, e) in &mut self.outbox {
-                    if *o == offer && e.kind == OutboxKind::Accept && e.delivery == Delivery::Queued
-                    {
+                    if *o == offer && e.delivery == Delivery::Queued {
                         e.delivery = Delivery::Discarded;
                     }
                 }
             }
-            let ids: Vec<_> = plan.changes.iter().map(|c| c.position).collect();
             self.push_entry(
                 &offer,
                 OutboxKind::Cancel(CancelReason::HoldLost),
-                ids.clone(),
+                plan.announce.clone(),
             );
+            let ids: Vec<_> = plan.changes.iter().map(|c| c.position).collect();
             self.release_bookings(&offer, &ids);
         }
     }

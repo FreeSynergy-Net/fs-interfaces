@@ -6,8 +6,8 @@
 use super::state::FakeDesk;
 use super::store::Inner;
 use crate::agreements_v1::{
-    Clash, Delivery, Error, OutboxEntry, OutboxKind, OutboxState, OutboxView, PositionId,
-    Reference, Result,
+    BasicValue, Clash, Delivery, Error, OutboxEntry, OutboxKind, OutboxState, OutboxView,
+    PositionId, Reference, Result,
 };
 
 impl Inner {
@@ -21,12 +21,14 @@ impl Inner {
         let seq = self.outbox.iter().filter(|(o, _)| o == offer).count() as u64 + 1;
         self.outbox.push((
             offer.clone(),
-            OutboxEntry {
+            OutboxEntry::new(
+                Reference::parse(&format!("{}/outbox/{seq}", offer.canonical()))
+                    .unwrap_or_else(|_| offer.clone()),
                 seq,
                 kind,
                 positions,
-                delivery: Delivery::Queued,
-            },
+                Delivery::Queued,
+            ),
         ));
     }
 
@@ -63,18 +65,21 @@ impl FakeDesk {
         }
     }
 
+    /// Both parties read the entries; only the sender gets the state of his `OfferAgreement`.
     pub(crate) fn do_outbox(&self, offer: &Reference) -> Result<OutboxView> {
-        let by = self.asker("agreement.read")?.clone();
+        let me = self.asker("agreement.read")?.clone();
         let g = self.lock();
-        let p = g
+        let own = g
             .prepared
             .iter()
-            .find(|p| p.draft.offer == *offer && p.by.id == by.id)
-            .ok_or(Error::NotFound)?;
-        Ok(OutboxView {
-            state: p.outbox,
-            entries: g.entries(offer),
-        })
+            .find(|p| p.draft.offer == *offer && p.by.id == me.id);
+        let party = g
+            .agreement(offer)
+            .is_some_and(|a| me.id == a.by.id || me.id == a.decider.id);
+        if own.is_none() && !party {
+            return Err(Error::NotFound);
+        }
+        Ok(OutboxView::new(own.map(|p| p.outbox), g.entries(offer)))
     }
 
     /// Deliver the next queued entry of the agreement (in `seq` order; a discarded one is skipped). `None` = nothing

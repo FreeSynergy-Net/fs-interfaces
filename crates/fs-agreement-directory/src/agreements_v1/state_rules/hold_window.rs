@@ -14,7 +14,7 @@ const MARGIN_MS: i64 = 10 * 60 * 1000;
 /// # Errors
 /// `Conflict(HoldExpired)`.
 pub fn check_hold_window(agreement: &Agreement, now: Utc) -> Result<()> {
-    match min_unconfirmed_hold_until(&agreement.positions, &agreement.by, &[]) {
+    match min_unconfirmed_hold_until(&agreement.positions, &agreement.by) {
         Some(until) if until.millis() <= now.millis() + MARGIN_MS => {
             Err(Error::Conflict(Clash::HoldExpired))
         }

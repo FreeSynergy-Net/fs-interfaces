@@ -8,7 +8,7 @@ use super::state::FakeDesk;
 use super::store::Inner;
 use crate::agreements_v1::{
     Agreement, AgreementState, BasicValue, Clash, Denied, Error, HoldClaim, Key, OutboxKind,
-    Problem, Reference, Result, Revision, Role, Utc, check_hold_window,
+    Problem, Reference, Result, Revision, Utc, apply_holds, check_hold_window, missing_holds,
 };
 
 impl FakeDesk {
@@ -31,19 +31,8 @@ impl FakeDesk {
         if a.revision != revision {
             return Err(Error::Conflict(Clash::StaleRevision));
         }
-        for (id, reservation, until) in holds {
-            let pos = a
-                .positions
-                .iter_mut()
-                .find(|x| x.id == id && x.commitment.provider.id == me.id)
-                .ok_or_else(|| Error::Invalid(vec![Problem::Field("holds")]))?;
-            pos.commitment.hold = Some(reservation);
-            pos.commitment.hold_until = Some(until);
-        }
-        let missing = a.positions.iter().any(|x| {
-            x.role != Role::Return && x.commitment.resource.is_some() && x.commitment.hold.is_none()
-        });
-        if missing {
+        apply_holds(&mut a.positions, &me, holds)?;
+        if !missing_holds(&a.positions, None).is_empty() {
             return Err(Error::Invalid(vec![Problem::Field("hold")]));
         }
         check_hold_window(&a, at)?;

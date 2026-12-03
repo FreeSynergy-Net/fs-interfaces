@@ -6,7 +6,8 @@ use super::state::FakeDesk;
 use super::store::Prepared;
 use crate::agreements_v1::{
     Agreement, AgreementDraft, AgreementState, Asserted, Clash, Error, HoldClaim, OutboxState,
-    Problem, Reference, Result, Revision, Role, check_draft, check_open_minimum,
+    Problem, Reference, Result, Revision, apply_holds, check_draft, check_open_minimum,
+    missing_holds,
 };
 use fs_proposal_directory::pricing_types::Catalog;
 
@@ -67,21 +68,8 @@ impl FakeDesk {
             return Err(Error::Conflict(Clash::WrongState));
         }
         let mut positions = p.draft.positions.clone();
-        for (id, reservation, until) in holds {
-            let pos = positions
-                .iter_mut()
-                .find(|x| x.id == id && x.commitment.provider.id == by.id)
-                .ok_or_else(|| Error::Invalid(vec![Problem::Field("holds")]))?;
-            pos.commitment.hold = Some(reservation);
-            pos.commitment.hold_until = Some(until);
-        }
-        let missing = positions.iter().any(|x| {
-            x.role != Role::Return
-                && x.commitment.resource.is_some()
-                && x.commitment.provider.id == by.id
-                && x.commitment.hold.is_none()
-        });
-        if missing {
+        apply_holds(&mut positions, &by, holds)?;
+        if !missing_holds(&positions, Some(&by)).is_empty() {
             return Err(Error::Invalid(vec![Problem::Field("hold")]));
         }
         p.outbox = OutboxState::Sent;

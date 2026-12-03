@@ -148,7 +148,7 @@ fn the_unconfirmed_hold_deadline_is_the_least_of_the_senders_open_locks() {
     let (a, b) = (person("a"), person("b"));
     let mut p = two(&a, &b);
     assert_eq!(
-        min_unconfirmed_hold_until(&p, &a, &[]),
+        min_unconfirmed_hold_until(&p, &a),
         None,
         "no lock, no deadline"
     );
@@ -157,15 +157,11 @@ fn the_unconfirmed_hold_deadline_is_the_least_of_the_senders_open_locks() {
     p[2].commitment.hold = Some(iri("https://market.example/holds/3"));
     p[2].commitment.hold_until = Some(Utc::from_millis(1000));
     assert_eq!(
-        min_unconfirmed_hold_until(&p, &a, &[]),
+        min_unconfirmed_hold_until(&p, &a),
         Some(Utc::from_millis(1000))
     );
     assert_eq!(
-        min_unconfirmed_hold_until(&p, &a, &[id(3)]),
-        Some(Utc::from_millis(2000))
-    );
-    assert_eq!(
-        min_unconfirmed_hold_until(&p, &b, &[]),
+        min_unconfirmed_hold_until(&p, &b),
         None,
         "only the sender's locks count"
     );

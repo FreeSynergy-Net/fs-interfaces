@@ -120,9 +120,9 @@ async fn holder_rule(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef, now: Utc) {
     );
 }
 
-/// The voucher: the issuer holds the lock of a payment that the BUYER provides.
+/// The voucher: the buyer sends, the issuer (the decider) holds the lock of the payment the BUYER provides.
 async fn voucher(cx: &mut Cx<'_>, s: &PersonRef, b: &PersonRef, now: Utc) {
-    let Some(d) = cx.accepted("voucher", s, b, scenes::voucher(s, b)).await else {
+    let Some(d) = cx.accepted("voucher", b, s, scenes::voucher(s, b)).await else {
         return;
     };
     let hs = Holder::new(s);

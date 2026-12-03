@@ -25,7 +25,9 @@ struct Lock {
     state: LockState,
 }
 
-/// The locks of ONE holder (clones share them).
+/// The locks of ONE holder (clones share them). A stand-in without a trait until the module `reservation` (RV/R0)
+/// exists; then it is deleted and the port fake of `reservation` is used (one module for all, no second version).
+#[doc(hidden)]
 #[derive(Clone, Default)]
 pub struct FakeReservations {
     locks: Arc<Mutex<Vec<Lock>>>,
